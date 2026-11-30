@@ -58,6 +58,15 @@ Backward Incompatibilities
   See https://github.com/Pylons/pyramid/pull/3849
 - Remove ``pyramid.path.package_path``.
   See https://github.com/Pylons/pyramid/pull/3849
+
+Deprecations
+------------
+
+- Deprecate ``pyramid.util.DottedNameResolver`` in favor of
+  ``pyramid.path.DottedNameResolver``.
+  See https://github.com/Pylons/pyramid/pull/3837
+- Deprecate ``pyramid.path.PkgResourcesAssetDescriptor``.
+  See https://github.com/Pylons/pyramid/pull/3843
 - Deprecate ``pyramid.asset.resolve_asset_spec``.
   Use the new :ref:`asset APIs <accessing_assets>` instead, which accept asset specifications directly and can make parsing specification strings unnecessary in many cases.
   See https://github.com/Pylons/pyramid/pull/3849
@@ -71,15 +80,6 @@ Backward Incompatibilities
 - Deprecate ``pyramid.resource``.
   This has been a non-API backwards compatibility shim since Pyramid 1.0; importing it will now trigger a warning.
   See https://github.com/Pylons/pyramid/pull/3849
-
-Deprecations
-------------
-
-- Deprecate ``pyramid.util.DottedNameResolver`` in favor of
-  ``pyramid.path.DottedNameResolver``.
-  See https://github.com/Pylons/pyramid/pull/3837
-- Deprecate ``pyramid.path.PkgResourcesAssetDescriptor``.
-  See https://github.com/Pylons/pyramid/pull/3843
 
 Documentation Changes
 ---------------------
