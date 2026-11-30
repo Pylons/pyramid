@@ -6,12 +6,22 @@ Features
 
 - Remove ``setuptools`` as a dependency.
   See https://github.com/Pylons/pyramid/pull/3847
+
 - Add ``Configurator.resolve_asset`` and ``Request.resolve_asset`` methods.
   See https://github.com/Pylons/pyramid/pull/3815
+
 - Add asset specification support to ``pyramid.response.FileResponse``.
   See https://github.com/Pylons/pyramid/pull/3836
+
 - Add support for Python 3.15.
   See https://github.com/Pylons/pyramid/pull/3840
+
+- Speed up configuration conflict resolution during ``config.commit()`` and
+  ``config.make_wsgi_app()``. Actions are no longer removed from the pending
+  list one at a time, which was quadratic in the number of actions and slowed
+  startup noticeably for applications with thousands of routes and views.
+  Thanks to Russell Ballestrini for the original patch.
+  See https://github.com/Pylons/pyramid/pull/3850
 
 Bug Fixes
 ---------
@@ -39,18 +49,23 @@ Backward Incompatibilities
 
 - Drop support for Python 3.10, which reached end-of-life in October 2026.
   See https://github.com/Pylons/pyramid/pull/3840
+
 - Drop testing on PyPy 3.11 in favor of PyPy 3.12.
   See https://github.com/Pylons/pyramid/pull/3840
+
 - ``setuptools`` has been removed as a dependency.
   If your application depends on ``setuptools``, be sure to add it as a direct dependency, specifying ``setuptools<82`` if you need ``pkg_resources``.
   If ``pkg_resources`` is present, Pyramid will register :ref:`asset overrides <overriding_assets_section>` as it has done previously.
   See https://github.com/Pylons/pyramid/pull/3847
+
 - Assets are now loaded with ``importlib.resources`` instead of setuptools' ``pkg_resources``.
   Unlike the setuptools implementation, Pyramid does not hook into the machinery of ``importlib.resources`` and direct usage of the ``importlib.resources`` APIs will not honor :ref:`asset overrides <overriding_assets_section>`.
   Please use the new :ref:`asset APIs <accessing_assets>` for loading assets within your application.
   See https://github.com/Pylons/pyramid/pull/3843
+
 - ``pyramid.path.PkgResourcesAssetDescriptor`` is now an alias of ``pyramid.path.ImportlibResourcesAssetDescriptor``.
   See https://github.com/Pylons/pyramid/pull/3843
+
 - Replace ``pyramid.util.DottedNameResolver`` with a shim.  Users should use
   ``pyramid.path.DottedNameResolver`` instead.
   See https://github.com/Pylons/pyramid/pull/3837
@@ -65,6 +80,7 @@ Deprecations
 - Deprecate ``pyramid.util.DottedNameResolver`` in favor of
   ``pyramid.path.DottedNameResolver``.
   See https://github.com/Pylons/pyramid/pull/3837
+
 - Deprecate ``pyramid.path.PkgResourcesAssetDescriptor``.
   See https://github.com/Pylons/pyramid/pull/3843
 - Deprecate ``pyramid.asset.resolve_asset_spec``.
