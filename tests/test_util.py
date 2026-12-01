@@ -10,7 +10,8 @@ here = os.path.abspath(os.path.dirname(__file__))
 
 class TestDottedNameResolver(unittest.TestCase):
     def _makeOne(self, *args):
-        from pyramid.util import DottedNameResolver
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.util import DottedNameResolver
 
         return DottedNameResolver(*args)
 
