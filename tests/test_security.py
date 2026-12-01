@@ -3,53 +3,6 @@ import unittest
 from pyramid import testing
 
 
-class TestAllPermissionsList(unittest.TestCase):
-    def setUp(self):
-        testing.setUp()
-
-    def tearDown(self):
-        testing.tearDown()
-
-    def _getTargetClass(self):
-        from pyramid.security import AllPermissionsList
-
-        return AllPermissionsList
-
-    def _makeOne(self):
-        return self._getTargetClass()()
-
-    def test_equality_w_self(self):
-        thing = self._makeOne()
-        self.assertTrue(thing.__eq__(thing))
-
-    def test_equality_w_other_instances_of_class(self):
-        thing = self._makeOne()
-        other = self._makeOne()
-        self.assertTrue(thing.__eq__(other))
-
-    def test_equality_miss(self):
-        thing = self._makeOne()
-        other = object()
-        self.assertFalse(thing.__eq__(other))
-
-    def test_contains_w_string(self):
-        thing = self._makeOne()
-        self.assertTrue('anything' in thing)
-
-    def test_contains_w_object(self):
-        thing = self._makeOne()
-        self.assertTrue(object() in thing)
-
-    def test_iterable(self):
-        thing = self._makeOne()
-        self.assertEqual(list(thing), [])
-
-    def test_singleton(self):
-        from pyramid.security import ALL_PERMISSIONS
-
-        self.assertEqual(ALL_PERMISSIONS.__class__, self._getTargetClass())
-
-
 class TestAllowed(unittest.TestCase):
     def _getTargetClass(self):
         from pyramid.security import Allowed
@@ -90,60 +43,52 @@ class TestDenied(unittest.TestCase):
         self.assertTrue("with msg 'hello'>" in repr(denied))
 
 
-class TestACLAllowed(unittest.TestCase):
-    def _getTargetClass(self):
-        from pyramid.security import ACLAllowed
+class TestDeprecatedAuthorizationAliases(unittest.TestCase):
+    """
+    The ACL-related names in :mod:`pyramid.security` are deprecated aliases
+    for their :mod:`pyramid.authorization` equivalents.
+    """
 
-        return ACLAllowed
+    names = (
+        'ALL_PERMISSIONS',
+        'DENY_ALL',
+        'ACLAllowed',
+        'ACLDenied',
+        'ACLPermitsResult',
+        'AllPermissionsList',
+        'Allow',
+        'Authenticated',
+        'Deny',
+        'Everyone',
+    )
 
-    def _makeOne(self, *arg, **kw):
-        klass = self._getTargetClass()
-        return klass(*arg, **kw)
+    def test_aliases_warn_and_are_identical(self):
+        import pyramid.authorization
+        import pyramid.security
 
-    def test_it(self):
-        from pyramid.security import Allowed
+        for name in self.names:
+            with self.subTest(name=name):
+                with self.assertWarns(DeprecationWarning) as cm:
+                    value = getattr(pyramid.security, name)
+                self.assertIn(
+                    f'"pyramid.authorization.{name}"', str(cm.warning)
+                )
+                self.assertEqual(cm.filename, __file__)
+                self.assertIs(value, getattr(pyramid.authorization, name))
 
-        msg = (
-            "ACLAllowed permission 'permission' via ACE 'ace' in ACL 'acl' "
-            "on context 'ctx' for principals 'principals'"
-        )
-        allowed = self._makeOne(
-            'ace', 'acl', 'permission', 'principals', 'ctx'
-        )
-        self.assertIsInstance(allowed, Allowed)
-        self.assertTrue(msg in allowed.msg)
-        self.assertEqual(allowed, True)
-        self.assertTrue(allowed)
-        self.assertEqual(str(allowed), msg)
-        self.assertTrue('<ACLAllowed instance at ' in repr(allowed))
-        self.assertTrue("with msg %r>" % msg in repr(allowed))
+    def test_from_import(self):
+        import pyramid.authorization
 
+        with self.assertWarns(DeprecationWarning) as cm:
+            from pyramid.security import ALL_PERMISSIONS
+        self.assertEqual(cm.filename, __file__)
+        self.assertIs(ALL_PERMISSIONS, pyramid.authorization.ALL_PERMISSIONS)
 
-class TestACLDenied(unittest.TestCase):
-    def _getTargetClass(self):
-        from pyramid.security import ACLDenied
+    def test_unknown_attribute(self):
+        import pyramid.security
 
-        return ACLDenied
-
-    def _makeOne(self, *arg, **kw):
-        klass = self._getTargetClass()
-        return klass(*arg, **kw)
-
-    def test_it(self):
-        from pyramid.security import Denied
-
-        msg = (
-            "ACLDenied permission 'permission' via ACE 'ace' in ACL 'acl' "
-            "on context 'ctx' for principals 'principals'"
-        )
-        denied = self._makeOne('ace', 'acl', 'permission', 'principals', 'ctx')
-        self.assertIsInstance(denied, Denied)
-        self.assertTrue(msg in denied.msg)
-        self.assertEqual(denied, False)
-        self.assertFalse(denied)
-        self.assertEqual(str(denied), msg)
-        self.assertTrue('<ACLDenied instance at ' in repr(denied))
-        self.assertTrue("with msg %r>" % msg in repr(denied))
+        with self.assertRaises(AttributeError):
+            pyramid.security.does_not_exist
 
 
 class TestPrincipalsAllowedByPermission(unittest.TestCase):
@@ -159,7 +104,7 @@ class TestPrincipalsAllowedByPermission(unittest.TestCase):
         return principals_allowed_by_permission(*arg)
 
     def test_no_authorization_policy(self):
-        from pyramid.security import Everyone
+        from pyramid.authorization import Everyone
 
         context = DummyContext()
         result = self._callFUT(context, 'view')
@@ -423,13 +368,13 @@ class TestEffectivePrincipals(unittest.TestCase):
         testing.tearDown()
 
     def test_no_authentication_policy(self):
-        from pyramid.security import Everyone
+        from pyramid.authorization import Everyone
 
         request = _makeRequest()
         self.assertEqual(request.effective_principals, [Everyone])
 
     def test_with_security_policy(self):
-        from pyramid.security import Everyone
+        from pyramid.authorization import Everyone
 
         request = _makeRequest()
         _registerSecurityPolicy(request.registry, 'yo')
@@ -442,7 +387,7 @@ class TestEffectivePrincipals(unittest.TestCase):
         self.assertEqual(request.effective_principals, 'yo')
 
     def test_security_policy_trumps_authentication_policy(self):
-        from pyramid.security import Everyone
+        from pyramid.authorization import Everyone
 
         request = _makeRequest()
         _registerAuthenticationPolicy(request.registry, 'wat')

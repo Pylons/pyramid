@@ -1,49 +1,87 @@
-import warnings
 from zope.interface import implementer
 
 from pyramid.interfaces import IAuthorizationPolicy
 from pyramid.location import lineage
+from pyramid.security import Allowed, Denied, PermitsResult
 from pyramid.util import is_nonstr_iter
 
-# the simplest way to deprecate the attributes in security.py is to
-# leave them defined there and then import/re-export them here because
-# otherwise there is a difficult-to-resolve circular import between
-# the two modules - in the future when we remove the deprecated code and
-# move it to live here, we will be able to remove this
-with warnings.catch_warnings():
-    warnings.simplefilter('ignore')
-    from pyramid.security import (
-        ACLAllowed as _ACLAllowed,
-        ACLDenied as _ACLDenied,
-        Allow,
-        AllPermissionsList as _AllPermissionsList,
-        Authenticated,
-        Deny,
-        Everyone,
-    )
+Everyone = 'system.Everyone'
+Authenticated = 'system.Authenticated'
+Allow = 'Allow'
+Deny = 'Deny'
 
 
-Everyone = Everyone  # api
-Authenticated = Authenticated  # api
-Allow = Allow  # api
-Deny = Deny  # api
+class AllPermissionsList:
+    """Stand in 'permission list' to represent all permissions"""
+
+    def __iter__(self):
+        return iter(())
+
+    def __contains__(self, other):
+        return True
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__)
 
 
-# subclasses to fix __module__
-class AllPermissionsList(_AllPermissionsList):
-    pass
+ALL_PERMISSIONS = AllPermissionsList()
+DENY_ALL = (Deny, Everyone, ALL_PERMISSIONS)
 
 
-class ACLAllowed(_ACLAllowed):
-    pass
+class ACLPermitsResult(PermitsResult):
+    def __new__(cls, ace, acl, permission, principals, context):
+        """
+        Create a new instance.
+
+        :param ace: The :term:`ACE` that matched, triggering the result.
+        :param acl: The :term:`ACL` containing ``ace``.
+        :param permission: The required :term:`permission`.
+        :param principals: The list of :term:`principals <principal>` provided.
+        :param context: The :term:`context` providing the :term:`lineage`
+                        searched.
+
+        """
+        fmt = (
+            '%s permission %r via ACE %r in ACL %r on context %r for '
+            'principals %r'
+        )
+        inst = PermitsResult.__new__(
+            cls, fmt, cls.__name__, permission, ace, acl, context, principals
+        )
+        inst.permission = permission
+        inst.ace = ace
+        inst.acl = acl
+        inst.principals = principals
+        inst.context = context
+        return inst
 
 
-class ACLDenied(_ACLDenied):
-    pass
+class ACLDenied(ACLPermitsResult, Denied):
+    """
+    An instance of ``ACLDenied`` is a specialization of
+    :class:`pyramid.security.Denied` that represents that a security check
+    made explicitly against ACL was denied.  It evaluates equal to all
+    boolean false types.  It also has the following attributes: ``acl``,
+    ``ace``, ``permission``, ``principals``, and ``context``.  These
+    attributes indicate the security values involved in the request.  Its
+    ``__str__`` method prints a summary of these attributes for debugging
+    purposes. The same summary is available as the ``msg`` attribute.
+
+    """
 
 
-ALL_PERMISSIONS = AllPermissionsList()  # api
-DENY_ALL = (Deny, Everyone, ALL_PERMISSIONS)  # api
+class ACLAllowed(ACLPermitsResult, Allowed):
+    """
+    An instance of ``ACLAllowed`` is a specialization of
+    :class:`pyramid.security.Allowed` that represents that a security check
+    made explicitly against ACL was allowed.  It evaluates equal to all
+    boolean true types.  It also has the following attributes: ``acl``,
+    ``ace``, ``permission``, ``principals``, and ``context``.  These
+    attributes indicate the security values involved in the request.  Its
+    ``__str__`` method prints a summary of these attributes for debugging
+    purposes. The same summary is available as the ``msg`` attribute.
+
+    """
 
 
 @implementer(IAuthorizationPolicy)

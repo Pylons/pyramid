@@ -1,3 +1,4 @@
+import warnings
 from zope.deprecation import deprecated
 from zope.interface import implementer, providedBy
 
@@ -389,98 +390,36 @@ class LegacySecurityPolicy:
         return authz.permits(context, principals, permission)
 
 
-Everyone = 'system.Everyone'
-Authenticated = 'system.Authenticated'
-Allow = 'Allow'
-Deny = 'Deny'
-
-
-class AllPermissionsList:
-    """Stand in 'permission list' to represent all permissions"""
-
-    def __iter__(self):
-        return iter(())
-
-    def __contains__(self, other):
-        return True
-
-    def __eq__(self, other):
-        return isinstance(other, self.__class__)
-
-
-ALL_PERMISSIONS = AllPermissionsList()
-DENY_ALL = (Deny, Everyone, ALL_PERMISSIONS)
-
-
-class ACLPermitsResult(PermitsResult):
-    def __new__(cls, ace, acl, permission, principals, context):
-        """
-        Create a new instance.
-
-        :param ace: The :term:`ACE` that matched, triggering the result.
-        :param acl: The :term:`ACL` containing ``ace``.
-        :param permission: The required :term:`permission`.
-        :param principals: The list of :term:`principals <principal>` provided.
-        :param context: The :term:`context` providing the :term:`lineage`
-                        searched.
-
-        """
-        fmt = (
-            '%s permission %r via ACE %r in ACL %r on context %r for '
-            'principals %r'
-        )
-        inst = PermitsResult.__new__(
-            cls, fmt, cls.__name__, permission, ace, acl, context, principals
-        )
-        inst.permission = permission
-        inst.ace = ace
-        inst.acl = acl
-        inst.principals = principals
-        inst.context = context
-        return inst
-
-
-class ACLDenied(ACLPermitsResult, Denied):
-    """
-    An instance of ``ACLDenied`` is a specialization of
-    :class:`pyramid.security.Denied` that represents that a security check
-    made explicitly against ACL was denied.  It evaluates equal to all
-    boolean false types.  It also has the following attributes: ``acl``,
-    ``ace``, ``permission``, ``principals``, and ``context``.  These
-    attributes indicate the security values involved in the request.  Its
-    ``__str__`` method prints a summary of these attributes for debugging
-    purposes. The same summary is available as the ``msg`` attribute.
-
-    """
-
-
-class ACLAllowed(ACLPermitsResult, Allowed):
-    """
-    An instance of ``ACLAllowed`` is a specialization of
-    :class:`pyramid.security.Allowed` that represents that a security check
-    made explicitly against ACL was allowed.  It evaluates equal to all
-    boolean true types.  It also has the following attributes: ``acl``,
-    ``ace``, ``permission``, ``principals``, and ``context``.  These
-    attributes indicate the security values involved in the request.  Its
-    ``__str__`` method prints a summary of these attributes for debugging
-    purposes. The same summary is available as the ``msg`` attribute.
-
-    """
-
-
-for attr in (
-    'ALL_PERMISSIONS',
-    'DENY_ALL',
-    'ACLAllowed',
-    'ACLDenied',
-    'AllPermissionsList',
-    'Allow',
-    'Authenticated',
-    'Deny',
-    'Everyone',
-):
-    deprecated(
-        attr,
-        '"pyramid.security.{attr}" is deprecated in Pyramid 2.0. Adjust your '
-        'import to "pyramid.authorization.{attr}"'.format(attr=attr),
+_MOVED_TO_AUTHORIZATION = frozenset(
+    (
+        'ALL_PERMISSIONS',
+        'DENY_ALL',
+        'ACLAllowed',
+        'ACLDenied',
+        'ACLPermitsResult',
+        'AllPermissionsList',
+        'Allow',
+        'Authenticated',
+        'Deny',
+        'Everyone',
     )
+)
+
+
+def __getattr__(name):
+    # The ACL-related names moved to pyramid.authorization in Pyramid 2.0.
+    # Resolve them lazily (pyramid.authorization imports this module) so the
+    # deprecated aliases are the very same objects as the new ones.
+    if name in _MOVED_TO_AUTHORIZATION:
+        import pyramid.authorization
+
+        warnings.warn(
+            f'"pyramid.security.{name}" is deprecated in Pyramid 2.0. Adjust '
+            f'your import to "pyramid.authorization.{name}"',
+            DeprecationWarning,
+            # 3, not 2: this module is wrapped by a zope.deprecation proxy
+            # (see principals_allowed_by_permission above) which adds a frame
+            stacklevel=3,
+        )
+        return getattr(pyramid.authorization, name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
