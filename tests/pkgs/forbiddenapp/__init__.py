@@ -18,12 +18,8 @@ def forbidden_view(context, request):
 
 
 def includeme(config):
-    from pyramid.authentication import AuthTktAuthenticationPolicy
-    from pyramid.authorization import ACLAuthorizationPolicy
+    from tests.pkgs.aclsecuritypolicy import ACLSecurityPolicy
 
-    authn_policy = AuthTktAuthenticationPolicy('seekr1t', hashalg='sha512')
-    authz_policy = ACLAuthorizationPolicy()
-    config.set_authentication_policy(authn_policy)
-    config.set_authorization_policy(authz_policy)
+    config.set_security_policy(ACLSecurityPolicy())
     config.add_view(x_view, name='x', permission='private')
     config.add_view(forbidden_view, context=HTTPForbidden)

@@ -1,6 +1,5 @@
-from pyramid.authentication import AuthTktAuthenticationPolicy
-from pyramid.authorization import ACLAuthorizationPolicy
 from pyramid.response import Response
+from tests.pkgs.aclsecuritypolicy import ACLSecurityPolicy
 
 
 def aview(request):
@@ -17,13 +16,10 @@ def protectedview(request):
 
 def includeme(config):
     # purposely sorta-randomly ordered (route comes after view naming it,
-    # authz comes after views)
+    # security policy comes after views)
     config.add_view(aview)
     config.add_view(protectedview, name='protected', permission='view')
     config.add_view(routeview, route_name='aroute')
     config.add_route('aroute', '/route')
-    config.set_authentication_policy(
-        AuthTktAuthenticationPolicy('seekri1t', hashalg='sha512')
-    )
-    config.set_authorization_policy(ACLAuthorizationPolicy())
+    config.set_security_policy(ACLSecurityPolicy())
     config.include('tests.pkgs.conflictapp.included')

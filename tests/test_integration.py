@@ -628,6 +628,11 @@ class TestSecurityApp(IntegrationBase, unittest.TestCase):
 class TestLegacySecurityApp(IntegrationBase, unittest.TestCase):
     package = 'tests.pkgs.legacysecurityapp'
 
+    def setUp(self):
+        # the app deliberately uses the deprecated authn/authz policies
+        with self.assertWarns(DeprecationWarning):
+            super().setUp()
+
     def test_public(self):
         res = self.testapp.get('/public', status=200)
         self.assertEqual(res.body, b'Hello')
@@ -695,7 +700,7 @@ class TestConflictApp(unittest.TestCase):
         res = self.testapp.get('/route')
         self.assertTrue(b'this view' in res.body)
 
-    def test_nonoverridden_authorization_policy(self):
+    def test_nonoverridden_security_policy(self):
         config = self._makeConfig()
         config.include(self.package)
         app = config.make_wsgi_app()
@@ -703,15 +708,15 @@ class TestConflictApp(unittest.TestCase):
         res = self.testapp.get('/protected', status=403)
         self.assertTrue(b'403 Forbidden' in res.body)
 
-    def test_overridden_authorization_policy(self):
+    def test_overridden_security_policy(self):
         config = self._makeConfig()
         config.include(self.package)
 
         class DummySecurityPolicy:
-            def permits(self, context, principals, permission):
+            def permits(self, request, context, permission):
                 return True
 
-        config.set_authorization_policy(DummySecurityPolicy())
+        config.set_security_policy(DummySecurityPolicy())
         app = config.make_wsgi_app()
         self.testapp = TestApp(app)
         res = self.testapp.get('/protected', status=200)

@@ -1,7 +1,6 @@
-from pyramid.authentication import AuthTktAuthenticationPolicy
-from pyramid.authorization import ACLAuthorizationPolicy
 from pyramid.response import Response
 from pyramid.view import forbidden_view_config, view_config
+from tests.pkgs.aclsecuritypolicy import ACLSecurityPolicy
 
 
 @forbidden_view_config(route_name='foo')
@@ -25,10 +24,7 @@ def bar(request):  # pragma: no cover
 
 
 def includeme(config):
-    authn_policy = AuthTktAuthenticationPolicy('seekri1', hashalg='sha512')
-    authz_policy = ACLAuthorizationPolicy()
-    config.set_authentication_policy(authn_policy)
-    config.set_authorization_policy(authz_policy)
+    config.set_security_policy(ACLSecurityPolicy())
     config.set_default_permission('a')
     config.add_route('foo', '/foo')
     config.add_route('bar', '/bar')

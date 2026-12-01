@@ -13,13 +13,9 @@ class LocalRootFactory:
 
 
 def includeme(config):
-    from pyramid.authentication import RemoteUserAuthenticationPolicy
-    from pyramid.authorization import ACLAuthorizationPolicy
+    from tests.pkgs.aclsecuritypolicy import ACLSecurityPolicy
 
-    authn_policy = RemoteUserAuthenticationPolicy()
-    authz_policy = ACLAuthorizationPolicy()
-    config.set_authentication_policy(authn_policy)
-    config.set_authorization_policy(authz_policy)
+    config.set_security_policy(ACLSecurityPolicy())
     config.add_static_view('allowed', 'tests:fixtures/static/')
     config.add_static_view(
         'protected', 'tests:fixtures/static/', permission='view'
