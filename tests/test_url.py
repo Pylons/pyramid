@@ -1374,21 +1374,21 @@ class Test_with_route_prefix(unittest.TestCase):
         with self.config.route_prefix_context('new_addon'):
             assert 'new_addon' in self.config.route_prefix
 
-        assert 'old_prefix' == self.config.route_prefix
+        assert '/old_prefix' == self.config.route_prefix
 
     def test_route_prefix_none(self):
         self.config.route_prefix = 'old_prefix'
         with self.config.route_prefix_context(None):
-            assert 'old_prefix' == self.config.route_prefix
+            assert '/old_prefix' == self.config.route_prefix
 
-        assert 'old_prefix' == self.config.route_prefix
+        assert '/old_prefix' == self.config.route_prefix
 
     def test_route_prefix_empty(self):
         self.config.route_prefix = 'old_prefix'
         with self.config.route_prefix_context(''):
-            assert 'old_prefix' == self.config.route_prefix
+            assert '/old_prefix' == self.config.route_prefix
 
-        assert 'old_prefix' == self.config.route_prefix
+        assert '/old_prefix' == self.config.route_prefix
 
     def test_route_has_prefix(self):
         with self.config.route_prefix_context('bar'):
@@ -1413,7 +1413,7 @@ class Test_with_route_prefix(unittest.TestCase):
         except RuntimeError:
             pass
 
-        assert self.config.route_prefix == 'old_prefix'
+        assert self.config.route_prefix == '/old_prefix'
 
 
 class DummyContext:
