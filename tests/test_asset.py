@@ -6,7 +6,8 @@ here = os.path.abspath(os.path.dirname(__file__))
 
 class Test_resolve_asset_spec(unittest.TestCase):
     def _callFUT(self, spec, package_name='__main__'):
-        from pyramid.asset import resolve_asset_spec
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.asset import resolve_asset_spec
 
         return resolve_asset_spec(spec, package_name)
 
@@ -48,7 +49,8 @@ class Test_resolve_asset_spec(unittest.TestCase):
 
 class Test_abspath_from_asset_spec(unittest.TestCase):
     def _callFUT(self, spec, pname='__main__'):
-        from pyramid.asset import abspath_from_asset_spec
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.asset import abspath_from_asset_spec
 
         return abspath_from_asset_spec(spec, pname)
 
@@ -68,7 +70,8 @@ class Test_abspath_from_asset_spec(unittest.TestCase):
 
 class Test_asset_spec_from_abspath(unittest.TestCase):
     def _callFUT(self, abspath, package):
-        from pyramid.asset import asset_spec_from_abspath
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.asset import asset_spec_from_abspath
 
         return asset_spec_from_abspath(abspath, package)
 

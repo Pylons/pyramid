@@ -571,7 +571,8 @@ class TestPickleSerializer(unittest.TestCase):
     """
 
     def _makeOne(self):
-        from pyramid.session import PickleSerializer
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.session import PickleSerializer
 
         return PickleSerializer()
 
