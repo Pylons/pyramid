@@ -76,10 +76,6 @@ Backward Incompatibilities
 - ``pyramid.path.PkgResourcesAssetDescriptor`` is now an alias of ``pyramid.path.ImportlibResourcesAssetDescriptor``.
   See https://github.com/Pylons/pyramid/pull/3843
 
-- Replace ``pyramid.util.DottedNameResolver`` with a shim.
-  Users should use ``pyramid.path.DottedNameResolver`` instead.
-  See https://github.com/Pylons/pyramid/pull/3837
-
 - Remove ``pyramid.path.caller_path``.
   See https://github.com/Pylons/pyramid/pull/3849
 
