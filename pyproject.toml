@@ -90,12 +90,11 @@ testing = [
     "pytest-cov",
 ]
 lint = [
-    "flake8 ~= 6.1.0",
+    "flake8 ~= 7.5",
     "black ~= 26.10.0",
-    "isort ~= 5.12",
+    "isort ~= 9.0",
     "build",
     "check-manifest",
-    "readme_renderer",
     "twine",
 ]
 
