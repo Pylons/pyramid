@@ -2571,7 +2571,7 @@ class TestViewsConfigurationMixin(unittest.TestCase):
         config = self._makeOne(autocommit=True)
         config.add_static_view('static', 'files', renderer=null_renderer)
         request_type = self._getRouteRequestIface(config, '__static/')
-        self._assertRoute(config, '__static/', 'static/*subpath')
+        self._assertRoute(config, '__static/', '/static/*subpath')
         wrapped = config.registry.adapters.lookup(
             (IViewClassifier, request_type, Interface), IView, name=''
         )
