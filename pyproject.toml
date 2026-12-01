@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools >= 77"]  # SPDX license expressions
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
@@ -69,8 +69,8 @@ python = "pyramid.scripts.pshell:python_shell_runner"
 Homepage = "https://trypyramid.com"
 Repository = "https://github.com/Pylons/pyramid"
 Issues = "https://github.com/Pylons/pyramid/issues"
-Documentation = "https://docs.pylonsproject.org/projects/pyramid/en/2.1-branch/"
-Changelog = "https://docs.pylonsproject.org/projects/pyramid/en/2.1-branch/whatsnew-2.1.html"
+Documentation = "https://docs.pylonsproject.org/projects/pyramid/en/main/"
+Changelog = "https://docs.pylonsproject.org/projects/pyramid/en/main/changes.html"
 
 [dependency-groups]
 docs = [
@@ -132,6 +132,23 @@ no_lines_before = "THIRDPARTY"
 sections = "FUTURE,THIRDPARTY,FIRSTPARTY,LOCALFOLDER"
 default_section = "THIRDPARTY"
 known_first_party = "pyramid"
+
+[tool.coverage.run]
+source = [
+    "pyramid",
+    "tests",
+]
+
+[tool.coverage.paths]
+source = [
+    "src/pyramid",
+    "*/src/pyramid",
+    "*/site-packages/pyramid",
+]
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
 
 [tool.pytest.ini_options]
 minversion = "6.0"
