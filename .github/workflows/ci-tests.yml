@@ -6,8 +6,6 @@ on:
         branches:
             - main
             - "[0-9].[0-9]+-branch"
-        tags:
-            - "*"
     # Build pull requests
     pull_request:
 
@@ -46,6 +44,8 @@ jobs:
             - name: Setup uv
               uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
               with:
+                  version: latest-known
+                  require-checksums: true
                   python-version: ${{ matrix.py }}
             - name: Running tox for current python version
               run: uvx --with tox-uv tox -e py
@@ -60,6 +60,8 @@ jobs:
             - name: Setup uv
               uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
               with:
+                  version: latest-known
+                  require-checksums: true
                   python-version: "3.14"
             - run: uvx --with tox-uv tox -e py314-pkgresources
 
@@ -73,6 +75,8 @@ jobs:
             - name: Setup uv
               uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
               with:
+                  version: latest-known
+                  require-checksums: true
                   python-version: "3.14"
             - run: uvx --with tox-uv tox -e py314-cover,coverage
     docs:
@@ -85,6 +89,8 @@ jobs:
             - name: Setup uv
               uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
               with:
+                  version: latest-known
+                  require-checksums: true
                   python-version: "3.14"
             - run: uvx --with tox-uv tox -e docs
     lint:
@@ -97,5 +103,7 @@ jobs:
             - name: Setup uv
               uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
               with:
+                  version: latest-known
+                  require-checksums: true
                   python-version: "3.14"
             - run: uvx --with tox-uv tox -e lint

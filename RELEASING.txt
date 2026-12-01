@@ -68,21 +68,40 @@ Prepare new release branch
 
 - Change the [project.urls] to reference the correct branch/version.
 
-- Make sure PyPI long description renders::
-
-  $ tox -e lint
-
-- Create a release tag.
-
-  $ git tag X.X
-
-- Build the sdist and wheel.
+- Make sure the package builds and the PyPI long description renders::
 
   $ tox -e build
 
-- Upload the artifacts to PyPI:
+- Commit these changes as ``prep X.X`` and push to the release branch. Wait
+  for CI to pass on that push.
 
-  $ twine upload dist/pyramid-X.X-*
+- Create a release tag on the prep commit and push it. The tag must match the
+  version in pyproject.toml exactly, for example ``2.1``::
+
+  $ git tag X.X
+  $ git push origin X.X
+
+- Pushing the tag runs the Publish workflow (.github/workflows/publish.yml),
+  which:
+
+  - refuses to publish unless ci-tests passed on a push of the tagged commit to
+    main or a release branch (re-run the workflow once it has),
+
+  - builds the sdist and wheel and fails if the tag does not match the version
+    in their metadata,
+
+  - uploads them to PyPI via trusted publishing from the ``publish`` GitHub
+    environment,
+
+  - creates a GitHub release for the tag with the files attached, linking to
+    the Changelog URL in [project.urls].
+
+- Check the release on https://pypi.org/project/pyramid/ and the GitHub
+  releases page.
+
+- First release only: the ``publish`` GitHub environment must exist and only
+  allow tags matching ``[0-9]*``, and PyPI must list this repository's
+  ``publish.yml`` workflow and ``publish`` environment as a trusted publisher.
 
 - Configure RTD to publish the new release version of the docs.
 
