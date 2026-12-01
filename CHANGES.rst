@@ -57,6 +57,17 @@ Bug Fixes
 Backward Incompatibilities
 --------------------------
 
+- Route patterns are now normalized by ``config.add_route`` to begin with
+  exactly one leading slash, such that patterns are always absolute from the
+  application root. For example, ``config.add_route('idea', 'ideas/{idea}')``
+  now reports a pattern of ``/ideas/{idea}`` via ``IRoute.pattern``,
+  introspection, and ``proutes``, and an empty pattern is reported as ``/``.
+  A leading slash was already implied when matching, so matching and URL
+  generation are unchanged. Code that inspects route patterns and expects them
+  to match exactly what was passed to ``config.add_route`` may need to be
+  updated.
+  See https://github.com/Pylons/pyramid/pull/3851
+
 - Drop support for Python 3.10, which reached end-of-life in October 2026.
   See https://github.com/Pylons/pyramid/pull/3840
 

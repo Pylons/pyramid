@@ -165,6 +165,16 @@ class RoutesConfiguratorMixin:
           pattern doesn't match the current URL, route matching
           continues.
 
+          .. versionchanged:: 2.2
+
+             The pattern is normalized to begin with exactly one leading
+             slash. A pattern such as ``ideas/{idea}`` is stored on the
+             resulting :class:`pyramid.interfaces.IRoute` as
+             ``/ideas/{idea}``, and an empty pattern is stored as ``/``. A
+             leading slash was already implied when matching, so this does
+             not change which requests the route matches nor the URLs it
+             generates.
+
           .. note::
 
              For backwards compatibility purposes (as of :app:`Pyramid` 1.0), a
@@ -410,13 +420,20 @@ class RoutesConfiguratorMixin:
             pregenerator = external_url_pregenerator
             static = True
 
-        elif self.route_prefix:
-            if pattern == '' and inherit_slash:
-                pattern = self.route_prefix
-            else:
-                pattern = (
-                    self.route_prefix.rstrip('/') + '/' + pattern.lstrip('/')
-                )
+        else:
+            if self.route_prefix:
+                if pattern == '' and inherit_slash:
+                    pattern = self.route_prefix
+                else:
+                    pattern = (
+                        self.route_prefix.rstrip('/')
+                        + '/'
+                        + pattern.lstrip('/')
+                    )
+
+            # normalize the pattern to be absolute from the application root,
+            # with exactly one leading slash
+            pattern = '/' + pattern.lstrip('/')
 
         mapper = self.get_routes_mapper()
 

@@ -47,13 +47,13 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_defaults(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path')
-        self._assertRoute(config, 'name', 'path')
+        self._assertRoute(config, 'name', '/path')
 
     def test_add_route_with_route_prefix(self):
         config = self._makeOne(autocommit=True)
         config.route_prefix = 'root'
         config.add_route('name', 'path')
-        self._assertRoute(config, 'name', 'root/path')
+        self._assertRoute(config, 'name', '/root/path')
 
     def test_add_route_with_inherit_errors(self):
         from pyramid.exceptions import ConfigurationError
@@ -71,13 +71,87 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
         config = self._makeOne(autocommit=True)
         config.route_prefix = 'root'
         config.add_route('name', '', inherit_slash=True)
-        self._assertRoute(config, 'name', 'root')
+        self._assertRoute(config, 'name', '/root')
 
     def test_add_route_with_root_slash_with_route_prefix(self):
         config = self._makeOne(autocommit=True)
         config.route_prefix = 'root'
         config.add_route('name', '/')
-        self._assertRoute(config, 'name', 'root/')
+        self._assertRoute(config, 'name', '/root/')
+
+    def test_add_route_adds_leading_slash(self):
+        config = self._makeOne(autocommit=True)
+        config.add_route('name', 'path')
+        self._assertRoute(config, 'name', '/path')
+
+    def test_add_route_keeps_leading_slash(self):
+        config = self._makeOne(autocommit=True)
+        config.add_route('name', '/path')
+        self._assertRoute(config, 'name', '/path')
+
+    def test_add_route_collapses_multiple_leading_slashes(self):
+        config = self._makeOne(autocommit=True)
+        config.add_route('name', '///path')
+        self._assertRoute(config, 'name', '/path')
+
+    def test_add_route_root_slash(self):
+        config = self._makeOne(autocommit=True)
+        config.add_route('name', '/')
+        self._assertRoute(config, 'name', '/')
+
+    def test_add_route_with_empty_pattern(self):
+        config = self._makeOne(autocommit=True)
+        config.add_route('name', '')
+        self._assertRoute(config, 'name', '/')
+
+    def test_add_route_with_slashed_route_prefix(self):
+        config = self._makeOne(autocommit=True)
+        config.route_prefix = '/root/'
+        config.add_route('name', 'path')
+        self._assertRoute(config, 'name', '/root/path')
+
+    def test_add_route_with_slashed_route_prefix_with_inherit_slash(self):
+        config = self._makeOne(autocommit=True)
+        config.route_prefix = '/root/'
+        config.add_route('name', '', inherit_slash=True)
+        self._assertRoute(config, 'name', '/root/')
+
+    def test_add_route_with_slashed_route_prefix_with_inherit_no_slash(self):
+        config = self._makeOne(autocommit=True)
+        config.route_prefix = '/root'
+        config.add_route('name', '', inherit_slash=True)
+        self._assertRoute(config, 'name', '/root')
+
+    def test_add_route_with_slashed_route_prefix_without_inherit_slash(self):
+        config = self._makeOne(autocommit=True)
+        config.route_prefix = '/root'
+        config.add_route('name', '', inherit_slash=False)
+        self._assertRoute(config, 'name', '/root/')
+
+    def test_add_route_with_route_prefix_context_adds_leading_slash(self):
+        config = self._makeOne(autocommit=True)
+        with config.route_prefix_context('root'):
+            with config.route_prefix_context('nested'):
+                config.add_route('name', 'path')
+        self._assertRoute(config, 'name', '/root/nested/path')
+
+    def test_add_route_slashed_pattern_matches_same_paths(self):
+        from pyramid.request import Request
+
+        config = self._makeOne(autocommit=True)
+        config.add_route('root', '')
+        config.add_route('path', 'path')
+        mapper = config.get_routes_mapper()
+        for path_info, name in (
+            ('', 'root'),
+            ('/', 'root'),
+            ('/path', 'path'),
+        ):
+            request = Request.blank('/')
+            request.path_info = path_info
+            self.assertEqual(mapper(request)['route'].name, name)
+        self.assertEqual(mapper.generate('root', {}), '/')
+        self.assertEqual(mapper.generate('path', {}), '/path')
 
     def test_add_route_discriminator(self):
         config = self._makeOne()
@@ -90,7 +164,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
         config = self._makeOne(autocommit=True)
         factory = object()
         config.add_route('name', 'path', factory=factory)
-        route = self._assertRoute(config, 'name', 'path')
+        route = self._assertRoute(config, 'name', '/path')
         self.assertEqual(route.factory, factory)
 
     def test_add_route_with_static(self):
@@ -105,13 +179,13 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
         config.add_route(
             'name', 'path', factory='tests.test_config.dummyfactory'
         )
-        route = self._assertRoute(config, 'name', 'path')
+        route = self._assertRoute(config, 'name', '/path')
         self.assertEqual(route.factory, dummyfactory)
 
     def test_add_route_with_xhr(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', xhr=True)
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.is_xhr = True
@@ -123,7 +197,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_with_request_method(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', request_method='GET')
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.method = 'GET'
@@ -135,7 +209,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_with_path_info(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', path_info='/foo')
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.upath_info = '/foo'
@@ -149,7 +223,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
         config.add_route(
             'name', 'path', path_info=text_(b'/La Pe\xc3\xb1a', 'utf-8')
         )
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.upath_info = text_(b'/La Pe\xc3\xb1a', 'utf-8')
@@ -163,7 +237,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
         config.add_route(
             'name', 'path', path_info=text_(br'/La Pe\w*', 'utf-8')
         )
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.upath_info = text_(b'/La Pe\xc3\xb1a', 'utf-8')
@@ -175,7 +249,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_with_request_param(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', request_param='abc')
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.params = {'abc': '123'}
@@ -187,7 +261,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_with_is_authenticated(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', is_authenticated=True)
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.is_authenticated = True
@@ -211,13 +285,13 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
             warnings.filterwarnings('always')
             config.add_route('name', 'path', custom_predicates=(pred1, pred2))
             self.assertEqual(len(w), 1)
-        route = self._assertRoute(config, 'name', 'path', 2)
+        route = self._assertRoute(config, 'name', '/path', 2)
         self.assertEqual(len(route.predicates), 2)
 
     def test_add_route_with_header(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', header='Host')
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.headers = {'Host': 'example.com'}
@@ -229,7 +303,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_with_accept(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', accept='text/xml')
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.accept = DummyAccept('text/xml')
@@ -241,7 +315,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_with_accept_list(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'path', accept=['text/xml', 'text/plain'])
-        route = self._assertRoute(config, 'name', 'path', 1)
+        route = self._assertRoute(config, 'name', '/path', 1)
         predicate = route.predicates[0]
         request = self._makeRequest(config)
         request.accept = DummyAccept('text/xml')
@@ -263,7 +337,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_no_pattern_with_path(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', path='path')
-        self._assertRoute(config, 'name', 'path')
+        self._assertRoute(config, 'name', '/path')
 
     def test_add_route_no_path_no_pattern(self):
         from pyramid.exceptions import ConfigurationError
@@ -274,7 +348,7 @@ class RoutesConfiguratorMixinTests(unittest.TestCase):
     def test_add_route_with_pregenerator(self):
         config = self._makeOne(autocommit=True)
         config.add_route('name', 'pattern', pregenerator='123')
-        route = self._assertRoute(config, 'name', 'pattern')
+        route = self._assertRoute(config, 'name', '/pattern')
         self.assertEqual(route.pregenerator, '123')
 
     def test_add_route_no_view_with_view_attr(self):
