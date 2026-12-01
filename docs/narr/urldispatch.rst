@@ -1013,6 +1013,8 @@ To create a route that matches requests to the ``route_prefix`` without a traili
        config.include(users_include, route_prefix='/users')
 
 The above configuration will match ``/users`` instead of ``/users/``.
+Note that ``inherit_slash`` applies when the pattern itself is ``''``.
+With ``inherit_slash=True`` it defines this new route as matching the ``route_prefix`` instead of having a trailing ``/`` appended as it would by default where ``inherit_slash=False``.
 
 Route prefixes are recursive, so if a callable executed via an include itself
 turns around and includes another callable, the second-level route prefix will
