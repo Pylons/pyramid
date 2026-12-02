@@ -452,6 +452,12 @@ class Test_EffectivePrincipalsPredicate(unittest.TestCase):
 
         return EffectivePrincipalsPredicate(val, config)
 
+    def _callOne(self, inst, context, request):
+        # the deprecated predicate reads the deprecated
+        # request.effective_principals property
+        with self.assertWarns(DeprecationWarning):
+            return inst(context, request)
+
     def _testing_authn_policy(self, userid, groupids=tuple()):
         from pyramid.authorization import Authenticated, Everyone
         from pyramid.interfaces import IAuthenticationPolicy, ISecurityPolicy
@@ -490,14 +496,14 @@ class Test_EffectivePrincipalsPredicate(unittest.TestCase):
         request = testing.DummyRequest()
         inst = self._makeOne(('verna', 'fred'), None)
         context = Dummy()
-        self.assertFalse(inst(context, request))
+        self.assertFalse(self._callOne(inst, context, request))
 
     def test_it_call_authentication_policy_provides_superset(self):
         request = testing.DummyRequest()
         self._testing_authn_policy('fred', groupids=('verna', 'bambi'))
         inst = self._makeOne(('verna', 'fred'), None)
         context = Dummy()
-        self.assertTrue(inst(context, request))
+        self.assertTrue(self._callOne(inst, context, request))
 
     def test_it_call_authentication_policy_provides_superset_implicit(self):
         from pyramid.authorization import Authenticated
@@ -506,14 +512,14 @@ class Test_EffectivePrincipalsPredicate(unittest.TestCase):
         self._testing_authn_policy('fred', groupids=('verna', 'bambi'))
         inst = self._makeOne(Authenticated, None)
         context = Dummy()
-        self.assertTrue(inst(context, request))
+        self.assertTrue(self._callOne(inst, context, request))
 
     def test_it_call_authentication_policy_doesnt_provide_superset(self):
         request = testing.DummyRequest()
         self._testing_authn_policy('fred')
         inst = self._makeOne(('verna', 'fred'), None)
         context = Dummy()
-        self.assertFalse(inst(context, request))
+        self.assertFalse(self._callOne(inst, context, request))
 
 
 class TestNotted(unittest.TestCase):
