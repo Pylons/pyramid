@@ -26,6 +26,16 @@ Features
 Bug Fixes
 ---------
 
+- The deprecated ACL-related aliases in ``pyramid.security`` (``Everyone``,
+  ``Authenticated``, ``Allow``, ``Deny``, ``ALL_PERMISSIONS``, ``DENY_ALL``,
+  ``AllPermissionsList``, ``ACLAllowed`` and ``ACLDenied``) are now the same
+  objects as their ``pyramid.authorization`` counterparts.  Previously
+  ``pyramid.security.ALL_PERMISSIONS`` and
+  ``pyramid.security.DENY_ALL`` did not compare equal to the
+  ``pyramid.authorization`` versions, and the ACL classes were distinct
+  base classes.  The implementations now live in ``pyramid.authorization``
+  and the aliases still emit a ``DeprecationWarning``.
+
 - Avoid ``inspect.getfullargspec`` when checking view and subscriber
   callables so Python 3.14's deferred annotation evaluation does not resolve
   annotations that Pyramid does not use. See

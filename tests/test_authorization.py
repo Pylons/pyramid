@@ -528,6 +528,103 @@ class TestACLHelper(unittest.TestCase):
         self.assertEqual(result, [])
 
 
+class TestAllPermissionsList(unittest.TestCase):
+    def _getTargetClass(self):
+        from pyramid.authorization import AllPermissionsList
+
+        return AllPermissionsList
+
+    def _makeOne(self):
+        return self._getTargetClass()()
+
+    def test_equality_w_self(self):
+        thing = self._makeOne()
+        self.assertTrue(thing.__eq__(thing))
+
+    def test_equality_w_other_instances_of_class(self):
+        thing = self._makeOne()
+        other = self._makeOne()
+        self.assertTrue(thing.__eq__(other))
+
+    def test_equality_miss(self):
+        thing = self._makeOne()
+        other = object()
+        self.assertFalse(thing.__eq__(other))
+
+    def test_contains_w_string(self):
+        thing = self._makeOne()
+        self.assertTrue('anything' in thing)
+
+    def test_contains_w_object(self):
+        thing = self._makeOne()
+        self.assertTrue(object() in thing)
+
+    def test_iterable(self):
+        thing = self._makeOne()
+        self.assertEqual(list(thing), [])
+
+    def test_singleton(self):
+        from pyramid.authorization import ALL_PERMISSIONS
+
+        self.assertEqual(ALL_PERMISSIONS.__class__, self._getTargetClass())
+
+
+class TestACLAllowed(unittest.TestCase):
+    def _getTargetClass(self):
+        from pyramid.authorization import ACLAllowed
+
+        return ACLAllowed
+
+    def _makeOne(self, *arg, **kw):
+        klass = self._getTargetClass()
+        return klass(*arg, **kw)
+
+    def test_it(self):
+        from pyramid.security import Allowed
+
+        msg = (
+            "ACLAllowed permission 'permission' via ACE 'ace' in ACL 'acl' "
+            "on context 'ctx' for principals 'principals'"
+        )
+        allowed = self._makeOne(
+            'ace', 'acl', 'permission', 'principals', 'ctx'
+        )
+        self.assertIsInstance(allowed, Allowed)
+        self.assertTrue(msg in allowed.msg)
+        self.assertEqual(allowed, True)
+        self.assertTrue(allowed)
+        self.assertEqual(str(allowed), msg)
+        self.assertTrue('<ACLAllowed instance at ' in repr(allowed))
+        self.assertTrue("with msg %r>" % msg in repr(allowed))
+
+
+class TestACLDenied(unittest.TestCase):
+    def _getTargetClass(self):
+        from pyramid.authorization import ACLDenied
+
+        return ACLDenied
+
+    def _makeOne(self, *arg, **kw):
+        klass = self._getTargetClass()
+        return klass(*arg, **kw)
+
+    def test_it(self):
+        from pyramid.security import Denied
+
+        msg = (
+            "ACLDenied permission 'permission' via ACE 'ace' in ACL 'acl' "
+            "on context 'ctx' for principals 'principals'"
+        )
+        denied = self._makeOne('ace', 'acl', 'permission', 'principals', 'ctx')
+        self.assertIsInstance(denied, Denied)
+        self.assertTrue(msg in denied.msg)
+        self.assertEqual(denied, False)
+        self.assertFalse(denied)
+        self.assertEqual(str(denied), msg)
+        self.assertTrue('<ACLDenied instance at ' in repr(denied))
+        self.assertTrue("with msg %r>" % msg in repr(denied))
+
+
 class DummyContext:
     def __init__(self, *arg, **kw):
         self.__dict__.update(kw)
