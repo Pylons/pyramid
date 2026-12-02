@@ -30,3 +30,4 @@ venv/
 .cache/
 .python-version
 uv.lock
+pyramid-cookiecutter-starter/
