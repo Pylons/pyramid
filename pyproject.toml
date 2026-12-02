@@ -151,9 +151,16 @@ precision = 2
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = "-W always"
 testpaths = [
     "tests",
+]
+filterwarnings = [
+    # show every warning
+    "always",
+    # but fail on deprecations triggered by pyramid itself or by tests using
+    # deprecated APIs without asserting the warning
+    'error::DeprecationWarning:pyramid\b',
+    'error::DeprecationWarning:tests\b',
 ]
 
 [tool.check-manifest]
