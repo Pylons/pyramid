@@ -224,14 +224,16 @@ class ConfiguratorTests(unittest.TestCase):
         from pyramid.interfaces import IAuthenticationPolicy
 
         policy = object()
-        config = self._makeOne(authentication_policy=policy)
+        with self.assertWarns(DeprecationWarning):
+            config = self._makeOne(authentication_policy=policy)
         config.commit()
         result = config.registry.getUtility(IAuthenticationPolicy)
         self.assertEqual(policy, result)
 
     def test_ctor_authorization_policy_only(self):
         policy = object()
-        config = self._makeOne(authorization_policy=policy)
+        with self.assertWarns(DeprecationWarning):
+            config = self._makeOne(authorization_policy=policy)
         self.assertRaises(ConfigurationExecutionError, config.commit)
 
     def test_ctor_no_root_factory(self):
@@ -633,7 +635,8 @@ class ConfiguratorTests(unittest.TestCase):
         policy = object()
         reg = Registry()
         config = self._makeOne(reg)
-        config.setup_registry(authentication_policy=policy)
+        with self.assertWarns(DeprecationWarning):
+            config.setup_registry(authentication_policy=policy)
         config.commit()
         result = reg.getUtility(IAuthenticationPolicy)
         self.assertEqual(policy, result)
@@ -644,7 +647,8 @@ class ConfiguratorTests(unittest.TestCase):
 
         reg = Registry()
         config = self._makeOne(reg)
-        config.setup_registry(authentication_policy='tests.test_config')
+        with self.assertWarns(DeprecationWarning):
+            config.setup_registry(authentication_policy='tests.test_config')
         config.commit()
         result = reg.getUtility(IAuthenticationPolicy)
         import tests.test_config
@@ -658,10 +662,11 @@ class ConfiguratorTests(unittest.TestCase):
         reg = Registry()
         config = self._makeOne(reg)
         dummy = object()
-        config.setup_registry(
-            authentication_policy=dummy,
-            authorization_policy='tests.test_config',
-        )
+        with self.assertWarns(DeprecationWarning):
+            config.setup_registry(
+                authentication_policy=dummy,
+                authorization_policy='tests.test_config',
+            )
         config.commit()
         result = reg.getUtility(IAuthorizationPolicy)
         import tests.test_config
@@ -674,7 +679,8 @@ class ConfiguratorTests(unittest.TestCase):
         policy = object()
         reg = Registry()
         config = self._makeOne(reg)
-        config.setup_registry(authorization_policy=policy)
+        with self.assertWarns(DeprecationWarning):
+            config.setup_registry(authorization_policy=policy)
         config = self.assertRaises(ConfigurationExecutionError, config.commit)
 
     def test_setup_registry_no_default_root_factory(self):
