@@ -99,7 +99,8 @@ class TestPrincipalsAllowedByPermission(unittest.TestCase):
         testing.tearDown()
 
     def _callFUT(self, *arg):
-        from pyramid.security import principals_allowed_by_permission
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.security import principals_allowed_by_permission
 
         return principals_allowed_by_permission(*arg)
 
@@ -315,26 +316,30 @@ class TestUnAuthenticatedUserId(unittest.TestCase):
     def tearDown(self):
         testing.tearDown()
 
+    def _getUnauthenticatedUserId(self, request):
+        with self.assertWarns(DeprecationWarning):
+            return request.unauthenticated_userid
+
     def test_no_authentication_policy(self):
         request = _makeRequest()
-        self.assertEqual(request.unauthenticated_userid, None)
+        self.assertEqual(self._getUnauthenticatedUserId(request), None)
 
     def test_with_security_policy(self):
         request = _makeRequest()
         _registerSecurityPolicy(request.registry, 'yo')
-        self.assertEqual(request.unauthenticated_userid, 'yo')
+        self.assertEqual(self._getUnauthenticatedUserId(request), 'yo')
 
     def test_legacy_authentication_policy(self):
         request = _makeRequest()
         _registerAuthenticationPolicy(request.registry, 'yo')
         _registerLegacySecurityPolicy(request.registry)
-        self.assertEqual(request.unauthenticated_userid, 'yo')
+        self.assertEqual(self._getUnauthenticatedUserId(request), 'yo')
 
     def test_security_policy_trumps_authentication_policy(self):
         request = _makeRequest()
         _registerAuthenticationPolicy(request.registry, 'yo')
         _registerSecurityPolicy(request.registry, 'wat')
-        self.assertEqual(request.unauthenticated_userid, 'wat')
+        self.assertEqual(self._getUnauthenticatedUserId(request), 'wat')
 
 
 class TestIsAuthenticated(unittest.TestCase):
@@ -367,24 +372,28 @@ class TestEffectivePrincipals(unittest.TestCase):
     def tearDown(self):
         testing.tearDown()
 
+    def _getEffectivePrincipals(self, request):
+        with self.assertWarns(DeprecationWarning):
+            return request.effective_principals
+
     def test_no_authentication_policy(self):
         from pyramid.authorization import Everyone
 
         request = _makeRequest()
-        self.assertEqual(request.effective_principals, [Everyone])
+        self.assertEqual(self._getEffectivePrincipals(request), [Everyone])
 
     def test_with_security_policy(self):
         from pyramid.authorization import Everyone
 
         request = _makeRequest()
         _registerSecurityPolicy(request.registry, 'yo')
-        self.assertEqual(request.effective_principals, [Everyone])
+        self.assertEqual(self._getEffectivePrincipals(request), [Everyone])
 
     def test_legacy_authentication_policy(self):
         request = _makeRequest()
         _registerAuthenticationPolicy(request.registry, 'yo')
         _registerLegacySecurityPolicy(request.registry)
-        self.assertEqual(request.effective_principals, 'yo')
+        self.assertEqual(self._getEffectivePrincipals(request), 'yo')
 
     def test_security_policy_trumps_authentication_policy(self):
         from pyramid.authorization import Everyone
@@ -392,7 +401,7 @@ class TestEffectivePrincipals(unittest.TestCase):
         request = _makeRequest()
         _registerAuthenticationPolicy(request.registry, 'wat')
         _registerSecurityPolicy(request.registry, 'yo')
-        self.assertEqual(request.effective_principals, [Everyone])
+        self.assertEqual(self._getEffectivePrincipals(request), [Everyone])
 
 
 class TestHasPermission(unittest.TestCase):
