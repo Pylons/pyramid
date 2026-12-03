@@ -26,11 +26,15 @@ Getting Started
 If you are new to Pyramid, we have a few resources that can help you get up to
 speed right away.
 
+.. The Quick Tour is linked from the prose below, but a :doc: link does not
+   place a page in the navigation. This hidden toctree gives it a parent page
+   (sidebar, previous/next links) without rendering a duplicate list here.
+   Removing it fails the build with "document isn't included in any toctree".
+
 .. toctree::
    :hidden:
 
    quick_tour
-   quick_tutorial/index
 
 * :doc:`quick_tour` gives an overview of the major features in Pyramid,
   covering a little about a lot.
