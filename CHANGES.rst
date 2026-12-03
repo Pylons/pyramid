@@ -26,6 +26,11 @@ Features
 Bug Fixes
 ---------
 
+- Remove the non-existent ``debug`` option from the
+  ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
+  ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
+  raised ``TypeError``. See https://github.com/Pylons/pyramid/issues/3681
+
 - The deprecated ACL-related aliases in ``pyramid.security`` (``Everyone``,
   ``Authenticated``, ``Allow``, ``Deny``, ``ALL_PERMISSIONS``, ``DENY_ALL``,
   ``AllPermissionsList``, ``ACLAllowed`` and ``ACLDenied``) are now the same
