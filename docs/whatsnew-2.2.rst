@@ -1,0 +1,88 @@
+What's New in Pyramid 2.2
+=========================
+
+This article explains the new features in :app:`Pyramid` version 2.2 as compared to its predecessor, :app:`Pyramid` 2.1.
+It also documents backwards incompatibilities between the two versions and deprecations added to :app:`Pyramid` 2.2, as well as software dependency changes and notable documentation additions.
+
+Major Feature Additions
+-----------------------
+
+- Add support for Python 3.15.
+  See https://github.com/Pylons/pyramid/pull/3840
+
+- Remove ``setuptools`` as a dependency.
+  Assets are now loaded with :mod:`importlib.resources` instead of setuptools' ``pkg_resources``.
+  See https://github.com/Pylons/pyramid/pull/3843 and https://github.com/Pylons/pyramid/pull/3847
+
+- Add :meth:`pyramid.config.Configurator.resolve_asset` and :meth:`pyramid.request.Request.resolve_asset` for :ref:`accessing assets <accessing_assets>` in a way that honors :ref:`asset overrides <overriding_assets_section>`.
+  Each returns a :class:`pyramid.interfaces.IAssetDescriptor`.
+  See https://github.com/Pylons/pyramid/pull/3815
+
+- Add asset specification support to :class:`pyramid.response.FileResponse`.
+  See https://github.com/Pylons/pyramid/pull/3836
+
+Minor Feature Additions
+-----------------------
+
+- Speed up configuration conflict resolution during :meth:`pyramid.config.Configurator.commit` and :meth:`pyramid.config.Configurator.make_wsgi_app`.
+  Resolution was quadratic in the number of actions and slowed startup noticeably for applications with thousands of routes and views.
+  Thanks to Russell Ballestrini for the original patch.
+  See https://github.com/Pylons/pyramid/pull/3850
+
+- The ``pserve``, ``prequest``, ``proutes``, ``pshell``, ``ptweens`` and ``pviews`` scripts now print an error message and exit with status ``1``, instead of printing a traceback, when the config file does not exist or the config URI cannot be loaded by ``plaster``.
+  See https://github.com/Pylons/pyramid/pull/3766
+
+Deprecations
+------------
+
+- Deprecate ``pyramid.util.DottedNameResolver`` in favor of :class:`pyramid.path.DottedNameResolver`.
+  See https://github.com/Pylons/pyramid/pull/3837
+
+- Deprecate ``pyramid.path.PkgResourcesAssetDescriptor``.
+  See https://github.com/Pylons/pyramid/pull/3843
+
+- Deprecate ``pyramid.asset.resolve_asset_spec``, ``pyramid.asset.asset_spec_from_abspath``, and ``pyramid.asset.abspath_from_asset_spec``.
+  Use :meth:`pyramid.request.Request.resolve_asset` or :meth:`pyramid.config.Configurator.resolve_asset` instead.
+  In place of ``abspath_from_asset_spec``, use :meth:`pyramid.interfaces.IAssetDescriptor.abspath`, e.g., ``request.resolve_asset(spec).abspath()``.
+  See https://github.com/Pylons/pyramid/pull/3849
+
+- Deprecate ``pyramid.resource``.
+  This has been a non-API backwards compatibility shim since Pyramid 1.0; importing it will now trigger a warning.
+  See https://github.com/Pylons/pyramid/pull/3849
+
+Backward Incompatibilities
+--------------------------
+
+- Drop support for Python 3.10, which reached end-of-life in October 2026.
+  Drop testing on PyPy 3.11 in favor of PyPy 3.12.
+  See https://github.com/Pylons/pyramid/pull/3840
+
+- ``setuptools`` has been removed as a dependency.
+  If your application depends on ``setuptools``, be sure to add it as a direct dependency, specifying ``setuptools<82`` if you need ``pkg_resources``.
+  If ``pkg_resources`` is present, Pyramid will register :ref:`asset overrides <overriding_assets_section>` as it has done previously.
+  See https://github.com/Pylons/pyramid/pull/3847
+
+- Direct usage of the :mod:`importlib.resources` APIs will not honor :ref:`asset overrides <overriding_assets_section>`.
+  Please use :meth:`pyramid.request.Request.resolve_asset` or :meth:`pyramid.config.Configurator.resolve_asset` for loading assets within your application.
+  See https://github.com/Pylons/pyramid/pull/3843
+
+- ``pyramid.path.PkgResourcesAssetDescriptor`` is now an alias of ``pyramid.path.ImportlibResourcesAssetDescriptor``.
+  See https://github.com/Pylons/pyramid/pull/3843
+
+- Remove ``pyramid.path.caller_path`` and ``pyramid.path.package_path``.
+  See https://github.com/Pylons/pyramid/pull/3849
+
+- Route patterns are now normalized by :meth:`pyramid.config.Configurator.add_route` to begin with exactly one leading slash.
+  For example, ``config.add_route('idea', 'ideas/{idea}')`` now reports a pattern of ``/ideas/{idea}`` via :attr:`pyramid.interfaces.IRoute.pattern`, introspection, and ``proutes``.
+  Matching and URL generation are unchanged.
+  See https://github.com/Pylons/pyramid/pull/3851
+
+- The ``route_prefix`` argument of :class:`pyramid.config.Configurator`, :meth:`pyramid.config.Configurator.include`, and :meth:`pyramid.config.Configurator.route_prefix_context` is now normalized consistently: it begins with exactly one leading slash, and a trailing slash, if supplied, is kept.
+  Routes added with ``inherit_slash=True`` under a ``route_prefix`` with a trailing slash now match only with the trailing slash.
+  See https://github.com/Pylons/pyramid/issues/3758
+
+Documentation Enhancements
+--------------------------
+
+- Improve rendering of API Documentation by removing the prefixes to APIs in the sidebar.
+  See https://github.com/Pylons/pyramid/pull/3834
