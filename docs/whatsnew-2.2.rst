@@ -32,6 +32,15 @@ Minor Feature Additions
 - The ``pserve``, ``prequest``, ``proutes``, ``pshell``, ``ptweens`` and ``pviews`` scripts now print an error message and exit with status ``1``, instead of printing a traceback, when the config file does not exist or the config URI cannot be loaded by ``plaster``.
   See https://github.com/Pylons/pyramid/pull/3766
 
+- Route patterns are now normalized by :meth:`pyramid.config.Configurator.add_route` to begin with exactly one leading slash, so the pattern reported by :attr:`pyramid.interfaces.IRoute.pattern`, introspection, and ``proutes`` is always absolute from the application root.
+  See `Backward Incompatibilities`_ for details.
+  See https://github.com/Pylons/pyramid/pull/3851
+
+- The ``route_prefix`` argument of :class:`pyramid.config.Configurator`, :meth:`pyramid.config.Configurator.include`, and :meth:`pyramid.config.Configurator.route_prefix_context` is now normalized consistently to begin with exactly one leading slash, keeping a trailing slash if supplied.
+  This makes ``inherit_slash=True`` work with a ``route_prefix`` as documented.
+  See `Backward Incompatibilities`_ for details.
+  See https://github.com/Pylons/pyramid/pull/3853
+
 Deprecations
 ------------
 

@@ -23,6 +23,19 @@ Features
   Thanks to Russell Ballestrini for the original patch.
   See https://github.com/Pylons/pyramid/pull/3850
 
+- Route patterns are now normalized by ``config.add_route`` to begin with
+  exactly one leading slash, so the pattern reported by ``IRoute.pattern``,
+  introspection, and ``proutes`` is always absolute from the application root.
+  See Backward Incompatibilities for details.
+  See https://github.com/Pylons/pyramid/pull/3851
+
+- The ``route_prefix`` argument of the ``Configurator`` constructor,
+  ``config.include``, and ``config.route_prefix_context`` is now normalized
+  consistently to begin with exactly one leading slash, keeping a trailing
+  slash if supplied. This makes ``inherit_slash=True`` work with a
+  ``route_prefix`` as documented. See Backward Incompatibilities for details.
+  See https://github.com/Pylons/pyramid/pull/3853
+
 Bug Fixes
 ---------
 
