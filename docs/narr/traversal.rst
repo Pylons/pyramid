@@ -457,7 +457,7 @@ you must create an interface and mark up your resource classes or instances
 with interface declarations that refer to this interface.
 
 To attach an interface to a resource *class*, you define the interface and use
-the :func:`zope.interface.implementer` class decorator to associate the
+the :class:`zope.interface.implementer` class decorator to associate the
 interface with the class.
 
 .. code-block:: python

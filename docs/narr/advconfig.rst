@@ -109,7 +109,7 @@ circumstances.  This circumstance, the :term:`view name` represented by the
 
 This presents an ambiguity that :app:`Pyramid` cannot resolve. Rather than
 allowing the circumstance to go unreported, by default Pyramid raises a
-:exc:`ConfigurationConflictError` error and prevents the application from
+:exc:`~pyramid.exceptions.ConfigurationConflictError` error and prevents the application from
 running.
 
 Conflict detection happens for any kind of configuration: imperative
@@ -133,7 +133,7 @@ The most correct way to resolve conflicts is to "do the needful": change your
 configuration code to not have conflicting configuration statements.  The
 details of how this is done depends entirely on the configuration statements
 made by your application.  Use the detail provided in the
-:exc:`ConfigurationConflictError` to track down the offending conflicts and
+:exc:`~pyramid.exceptions.ConfigurationConflictError` to track down the offending conflicts and
 modify your configuration code accordingly.
 
 If you're getting a conflict while trying to extend an existing application,

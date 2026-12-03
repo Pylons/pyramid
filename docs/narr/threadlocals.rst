@@ -28,15 +28,16 @@ is itself usually a very bad idea, at least if code readability counts as an
 important concern.
 
 For historical reasons, however, thread local variables are indeed consulted by
-various :app:`Pyramid` API functions.  For example, the implementation of the
-:mod:`pyramid.security` function named
-:func:`~pyramid.security.authenticated_userid` (deprecated as of 1.5) retrieves
-the thread local :term:`application registry` as a matter of course to find an
-:term:`security policy`.  It uses the
-:func:`pyramid.threadlocal.get_current_registry` function to retrieve the
-application registry, from which it looks up the security policy; it then
-uses the security policy to retrieve the authenticated user id.  This is
-how :app:`Pyramid` allows arbitrary security policies to be "plugged in".
+various :app:`Pyramid` API functions.  For example, when an
+:class:`pyramid.path.AssetResolver` is created without a ``registry``
+argument, its :meth:`~pyramid.path.AssetResolver.resolve` method retrieves the
+thread local :term:`application registry` as a matter of course to find any
+asset overrides.  It uses the :func:`pyramid.threadlocal.get_current_registry`
+function to retrieve the application registry, from which it looks up the
+overrides registered for the asset's package; the returned asset descriptor
+then honors those overrides.  This is how :app:`Pyramid` allows assets to be
+overridden (see :ref:`overriding_assets_section`) without changing the code
+that uses them.
 
 When they need to do so, :app:`Pyramid` internals use two API functions to
 retrieve the :term:`request` and :term:`application registry`:

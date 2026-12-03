@@ -24,6 +24,7 @@
 
     .. automethod:: add_route
     .. automethod:: add_static_view(name, path, cache_max_age=3600, permission=NO_PERMISSION_REQUIRED)
+    .. automethod:: add_cache_buster
     .. automethod:: add_view
     .. automethod:: add_notfound_view
     .. automethod:: add_forbidden_view
@@ -77,6 +78,7 @@
      .. automethod:: add_view_deriver
      .. automethod:: set_execution_policy
      .. automethod:: set_request_factory
+     .. automethod:: set_response_factory
      .. automethod:: set_root_factory
      .. automethod:: set_session_factory
      .. automethod:: set_view_mapper
