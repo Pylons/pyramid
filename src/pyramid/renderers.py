@@ -8,6 +8,7 @@ from zope.interface.registry import Components
 from pyramid.csrf import get_csrf_token
 from pyramid.decorator import reify
 from pyramid.events import BeforeRender
+from pyramid.exceptions import MissingRendererFactoryError
 from pyramid.httpexceptions import HTTPBadRequest
 from pyramid.interfaces import IJSONAdapter, IRendererFactory, IRendererInfo
 from pyramid.path import caller_package
@@ -51,6 +52,17 @@ def render(renderer_name, value, request=None, package=None):
     Supply a ``request`` parameter in order to provide the renderer
     with the most correct 'system' values (``request`` and ``context``
     in particular).
+
+    This function raises a
+    :exc:`pyramid.exceptions.MissingRendererFactoryError` if no
+    :term:`renderer factory` is registered for the renderer's name or file
+    extension.  The exception is a subclass of :exc:`ValueError`, and its
+    ``renderer_type`` attribute holds the name or extension that was looked
+    up.
+
+    .. versionchanged:: 2.2
+       Raise :exc:`pyramid.exceptions.MissingRendererFactoryError`.  Earlier
+       versions raised a plain :exc:`ValueError`.
 
     """
     try:
@@ -107,11 +119,22 @@ def render_to_response(
     response object. A new response object will be created for each call
     unless one is passed as the ``response`` argument.
 
+    This function raises a
+    :exc:`pyramid.exceptions.MissingRendererFactoryError` if no
+    :term:`renderer factory` is registered for the renderer's name or file
+    extension.  The exception is a subclass of :exc:`ValueError`, and its
+    ``renderer_type`` attribute holds the name or extension that was looked
+    up.
+
     .. versionchanged:: 1.6
        In previous versions, any changes made to ``request.response`` outside
        of this function call would affect the returned response. This is no
        longer the case. If you wish to send in a pre-initialized response
        then you may pass one in the ``response`` argument.
+
+    .. versionchanged:: 2.2
+       Raise :exc:`pyramid.exceptions.MissingRendererFactoryError`.  Earlier
+       versions raised a plain :exc:`ValueError`.
 
     """
     try:
@@ -147,6 +170,18 @@ def get_renderer(renderer_name, package=None, registry=None):
     ``registry`` argument, and it will be used to look up the renderer.
     Otherwise, the current thread-local registry (obtained via
     :func:`~pyramid.threadlocal.get_current_registry`) will be used.
+
+    This function raises a
+    :exc:`pyramid.exceptions.MissingRendererFactoryError` if no
+    :term:`renderer factory` is registered for the renderer's name or file
+    extension.  The exception is a subclass of :exc:`ValueError`, and its
+    ``renderer_type`` attribute holds the name or extension that was looked
+    up.
+
+    .. versionchanged:: 2.2
+       Raise :exc:`pyramid.exceptions.MissingRendererFactoryError`.  Earlier
+       versions raised a plain :exc:`ValueError`.
+
     """
     if package is None:
         package = caller_package()
@@ -424,7 +459,7 @@ class RendererHelper:
     def renderer(self):
         factory = self.registry.queryUtility(IRendererFactory, name=self.type)
         if factory is None:
-            raise ValueError('No such renderer factory %s' % str(self.type))
+            raise MissingRendererFactoryError(self.type)
         return factory(self)
 
     def get_renderer(self):

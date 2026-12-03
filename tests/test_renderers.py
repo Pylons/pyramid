@@ -466,8 +466,14 @@ class TestRendererHelper(unittest.TestCase):
         self.assertEqual(result.settings, settings)
 
     def test_renderer_missing(self):
+        from pyramid.exceptions import MissingRendererFactoryError
+
         inst = self._makeOne('foo')
-        self.assertRaises(ValueError, getattr, inst, 'renderer')
+        with self.assertRaises(MissingRendererFactoryError) as ctx:
+            inst.renderer
+        # b/c: code catching ValueError keeps working
+        self.assertIsInstance(ctx.exception, ValueError)
+        self.assertEqual(ctx.exception.renderer_type, 'foo')
 
 
 class TestNullRendererHelper(unittest.TestCase):

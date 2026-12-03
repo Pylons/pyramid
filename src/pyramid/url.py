@@ -4,6 +4,7 @@ from functools import lru_cache
 import os
 
 from pyramid.encode import url_quote, urlencode
+from pyramid.exceptions import MissingRouteError, MissingStaticViewError
 from pyramid.interfaces import IResourceURL, IRoutesMapper, IStaticURLInfo
 from pyramid.path import caller_package
 from pyramid.threadlocal import get_current_registry
@@ -226,6 +227,11 @@ class URLMethodsMixin:
         generated due to missing replacement names.  Extra replacement
         names are ignored.
 
+        This function raises a :exc:`pyramid.exceptions.MissingRouteError`
+        if no route named ``route_name`` has been added to the
+        configuration.  The exception is a subclass of :exc:`KeyError`, and
+        its ``route_name`` attribute holds the requested name.
+
         If the route object which matches the ``route_name`` argument has
         a :term:`pregenerator`, the ``*elements`` and ``**kw``
         arguments passed to this function might be augmented or changed.
@@ -241,6 +247,10 @@ class URLMethodsMixin:
            If ``_query`` or ``_anchor`` are falsey (such as ``None`` or an
            empty string) they will not be included in the generated url.
 
+        .. versionchanged:: 2.2
+           Raise :exc:`pyramid.exceptions.MissingRouteError` for an unknown
+           ``route_name``.  Earlier versions raised a plain :exc:`KeyError`.
+
         """
         try:
             reg = self.registry
@@ -250,7 +260,7 @@ class URLMethodsMixin:
         route = mapper.get_route(route_name)
 
         if route is None:
-            raise KeyError('No such route named %s' % route_name)
+            raise MissingRouteError(route_name)
 
         if route.pregenerator is not None:
             elements, kw = route.pregenerator(self, elements, kw)
@@ -624,8 +634,15 @@ class URLMethodsMixin:
         you can provide to it.  However, typically, you don't need to pass
         anything as ``*kw`` when generating a static asset URL.
 
-        This function raises a :exc:`ValueError` if a static view
+        This function raises a
+        :exc:`pyramid.exceptions.MissingStaticViewError` if a static view
         definition cannot be found which matches the path specification.
+        The exception is a subclass of :exc:`ValueError`, and its ``path``
+        attribute holds the requested path.
+
+        .. versionchanged:: 2.2
+           Raise :exc:`pyramid.exceptions.MissingStaticViewError`.  Earlier
+           versions raised a plain :exc:`ValueError`.
 
         """
         if not os.path.isabs(path):
@@ -643,7 +660,7 @@ class URLMethodsMixin:
 
         info = reg.queryUtility(IStaticURLInfo)
         if info is None:
-            raise ValueError('No static URL definition matching %s' % path)
+            raise MissingStaticViewError(path)
 
         return info.generate(path, self, **kw)
 
