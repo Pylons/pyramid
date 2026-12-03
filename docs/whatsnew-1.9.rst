@@ -1,3 +1,5 @@
+:ignore-missing-references:
+
 What's New in Pyramid 1.9
 =========================
 

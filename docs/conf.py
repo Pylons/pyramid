@@ -396,8 +396,19 @@ def exclude_latex_only_docs(app):
         app.config.exclude_patterns.extend(['latexindex.rst', 'authorintro.rst'])
 
 
+def ignore_missing_references(app, domain, node):
+    """Pages with an ``:ignore-missing-references:`` field at the top don't
+    warn about references that no longer resolve, such as removed APIs in
+    old release notes.  Those references still render as unlinked code."""
+    metadata = app.env.metadata.get(node.get('refdoc'), {})
+    if 'ignore-missing-references' in metadata:
+        return True
+    return None
+
+
 def setup(app):
     app.connect('builder-inited', exclude_latex_only_docs)
+    app.connect('warn-missing-reference', ignore_missing_references)
     app.add_role('app', app_role)
     app.add_directive('frontmatter', FrontMatter)
     app.add_directive('mainmatter', MainMatter)

@@ -157,6 +157,10 @@ Prepare "main" for further development (major releases only)
 
 - In docs/conf.py, add a commented line under pylons_sphinx_latesturl_pagename_overrides for the release.
 
+- Add ``:ignore-missing-references:`` as the first line of docs/whatsnew-X.Y.rst for the release.
+  The page is now a historical record, and APIs it references may later be removed or renamed.
+  The field keeps those references from warning in nitpicky builds while they still render as code.
+
 - Change the version in pyproject.toml to the next version number.
 
 - Change the [project.urls] to reference the correct branch/version.
