@@ -116,6 +116,16 @@ today_fmt = '%B %d, %Y'
 # directories to ignore when looking for source files.
 exclude_patterns = ['_themes/README.rst', ]
 
+# References that cannot resolve, ignored when building in nitpicky mode (-n).
+nitpick_ignore = [
+    # Base interface of IExceptionResponse; marked "not an API" in the source.
+    ('py:class', 'pyramid.interfaces.IException'),
+    # Temporary: wrong roles in docstrings inherited from WebOb's Request and
+    # Response.  Remove once a WebOb release with the fix is required.
+    ('py:meth', 'json.dumps'),
+    ('py:meth', 'webob.request.Request.host'),
+]
+
 # If true, the current module name will be prepended to all description
 # unit titles (such as .. function::).
 add_module_names = False

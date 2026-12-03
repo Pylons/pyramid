@@ -239,8 +239,8 @@ class BeforeRender(dict):
     """
     Subscribers to this event may introspect and modify the set of
     :term:`renderer globals` before they are passed to a :term:`renderer`.
-    This event object itself has a dictionary-like interface that can be used
-    for this purpose.  For example::
+    This event object is a :class:`dict` subclass, so the standard dictionary
+    methods can be used for this purpose.  For example::
 
       from pyramid.events import subscriber
       from pyramid.events import BeforeRender
