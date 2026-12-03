@@ -195,44 +195,51 @@ Marketing and communications
   Click "publish".
   The data on this page gets pulled in to `https://en.wikipedia.org/wiki/Comparison_of_server-side_web_frameworks#Python <https://en.wikipedia.org/wiki/Comparison_of_server-side_web_frameworks#Python>`_.
 
-- Announce to Twitter::
+- Announce to Twitter using the tweet template below.
 
-    Pyramid 2.x released.
+- Announce to maillist using the email template below.
 
-    PyPI
-    https://pypi.org/project/pyramid/2.x/
+Announcement templates
+----------------------
 
-    === One time only for new version, first pre-release ===
-    What's New
-    https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/whatsnew-2.X.html
-    === For all subsequent pre-releases ===
-    Changes
-    https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/changes.html#version-yyyy-mm-dd
+Tweet::
 
-    Issues
-    https://github.com/Pylons/pyramid/issues
+  Pyramid 2.x released.
 
-- Announce to maillist::
+  PyPI
+  https://pypi.org/project/pyramid/2.x/
 
-    Pyramid 2.X.X has been released.
+  === One time only for new version, first pre-release ===
+  What's New
+  https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/whatsnew-2.X.html
+  === For all subsequent pre-releases ===
+  Changes
+  https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/changes.html#version-yyyy-mm-dd
 
-    The full changelog is here:
-    https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/changes.html
+  Issues
+  https://github.com/Pylons/pyramid/issues
 
-    What's New In Pyramid 2.X:
-    https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/whatsnew-2.X.html
+Email::
 
-    2.X release documentation (across all alphas and betas, as well as when it gets
-    to final release):
-    https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/
+  Pyramid 2.X.X has been released.
 
-    You can install it via PyPI:
+  The full changelog is here:
+  https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/changes.html
 
-      pip install Pyramid==2.X
+  What's New In Pyramid 2.X:
+  https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/whatsnew-2.X.html
 
-    Enjoy, and please report any issues you find to the issue tracker at
-    https://github.com/Pylons/pyramid/issues
+  2.X release documentation (across all alphas and betas, as well as when it gets
+  to final release):
+  https://docs.pylonsproject.org/projects/pyramid/en/2.X-branch/
 
-    Thanks!
+  You can install it via PyPI:
 
-    - Pyramid core developers
+    pip install Pyramid==2.X
+
+  Enjoy, and please report any issues you find to the issue tracker at
+  https://github.com/Pylons/pyramid/issues
+
+  Thanks!
+
+  - Pyramid core developers
