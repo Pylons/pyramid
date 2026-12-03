@@ -1,3 +1,5 @@
+:ignore-missing-references:
+
 .. _changelog:
 
 :app:`Pyramid` Change History
