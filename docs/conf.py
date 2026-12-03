@@ -385,7 +385,16 @@ def app_role(role, rawtext, text, lineno, inliner, options={}, content=[]):
     return [nodes.inline(rawtext, utils.unescape(text), **options)], []
 
 
+def exclude_latex_only_docs(app):
+    """latexindex duplicates the index toctrees for the PDF build, and
+    authorintro is only reachable from it. Excluding them from other builders
+    avoids Sphinx reporting every page as referenced in multiple toctrees."""
+    if app.builder.format != 'latex':
+        app.config.exclude_patterns.extend(['latexindex.rst', 'authorintro.rst'])
+
+
 def setup(app):
+    app.connect('builder-inited', exclude_latex_only_docs)
     app.add_role('app', app_role)
     app.add_directive('frontmatter', FrontMatter)
     app.add_directive('mainmatter', MainMatter)
