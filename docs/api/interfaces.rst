@@ -77,6 +77,9 @@ Other Interfaces
   .. autointerface:: IRouter
      :members:
 
+  .. autointerface:: IExecutionPolicy
+     :members:
+
   .. autointerface:: IViewMapperFactory
      :members:
 

@@ -13,7 +13,7 @@ class IContextFound(Interface):
 
        For backwards compatibility with versions of
        :app:`Pyramid` before 1.0, this event interface can also be
-       imported as :class:`pyramid.interfaces.IAfterTraversal`.
+       imported as ``pyramid.interfaces.IAfterTraversal``.
     """
 
     request = Attribute('The request object')
@@ -61,7 +61,7 @@ class IApplicationCreated(Interface):
 
        For backwards compatibility with :app:`Pyramid`
        versions before 1.0, this interface can also be imported as
-       :class:`pyramid.interfaces.IWSGIApplicationCreatedEvent`.
+       ``pyramid.interfaces.IWSGIApplicationCreatedEvent``.
     """
 
     app = Attribute("Created application")

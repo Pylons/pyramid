@@ -1624,7 +1624,7 @@ class ViewsConfiguratorMixin:
             config.add_forbidden_view(forbidden)
 
         If ``view`` argument is not provided, the view callable defaults to
-        :func:`~pyramid.httpexceptions.default_exceptionresponse_view`.
+        ``pyramid.httpexceptions.default_exceptionresponse_view``.
 
         All arguments have the same meaning as
         :meth:`pyramid.config.Configurator.add_view` and each predicate
@@ -1724,7 +1724,7 @@ class ViewsConfiguratorMixin:
             config.add_notfound_view(notfound)
 
         If ``view`` argument is not provided, the view callable defaults to
-        :func:`~pyramid.httpexceptions.default_exceptionresponse_view`.
+        ``pyramid.httpexceptions.default_exceptionresponse_view``.
 
         All arguments except ``append_slash`` have the same meaning as
         :meth:`pyramid.config.Configurator.add_view` and each predicate

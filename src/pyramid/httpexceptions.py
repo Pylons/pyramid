@@ -121,7 +121,7 @@ Substitution of response headers into template values is always performed.
 Substitution of WSGI environment values is performed if a ``request`` is
 passed to the exception's constructor.
 
-The subclasses of :class:`~_HTTPMove`
+The subclasses of ``_HTTPMove``
 (:class:`~HTTPMultipleChoices`, :class:`~HTTPMovedPermanently`,
 :class:`~HTTPFound`, :class:`~HTTPSeeOther`, :class:`~HTTPUseProxy`,
 :class:`~HTTPTemporaryRedirect`, and :class: `~HTTPPermanentRedirect) are
@@ -538,7 +538,7 @@ ${html_comment}''')
 
 class HTTPMultipleChoices(_HTTPMove):
     """
-    subclass of :class:`~_HTTPMove`
+    subclass of ``_HTTPMove``
 
     This indicates that the requested resource corresponds to any one
     of a set of representations, each with its own specific location,
@@ -555,7 +555,7 @@ class HTTPMultipleChoices(_HTTPMove):
 
 class HTTPMovedPermanently(_HTTPMove):
     """
-    subclass of :class:`~_HTTPMove`
+    subclass of ``_HTTPMove``
 
     This indicates that the requested resource has been assigned a new
     permanent URI and any future references to this resource SHOULD use
@@ -570,7 +570,7 @@ class HTTPMovedPermanently(_HTTPMove):
 
 class HTTPFound(_HTTPMove):
     """
-    subclass of :class:`~_HTTPMove`
+    subclass of ``_HTTPMove``
 
     This indicates that the requested resource resides temporarily under
     a different URI.
@@ -587,7 +587,7 @@ class HTTPFound(_HTTPMove):
 # retrieved with GET):
 class HTTPSeeOther(_HTTPMove):
     """
-    subclass of :class:`~_HTTPMove`
+    subclass of ``_HTTPMove``
 
     This indicates that the response to the request can be found under
     a different URI and SHOULD be retrieved using a GET method on that
@@ -619,7 +619,7 @@ class HTTPNotModified(HTTPRedirection):
 
 class HTTPUseProxy(_HTTPMove):
     """
-    subclass of :class:`~_HTTPMove`
+    subclass of ``_HTTPMove``
 
     This indicates that the requested resource MUST be accessed through
     the proxy given by the Location field.
@@ -635,7 +635,7 @@ class HTTPUseProxy(_HTTPMove):
 
 class HTTPTemporaryRedirect(_HTTPMove):
     """
-    subclass of :class:`~_HTTPMove`
+    subclass of ``_HTTPMove``
 
     This indicates that the requested resource resides temporarily
     under a different URI.
@@ -649,7 +649,7 @@ class HTTPTemporaryRedirect(_HTTPMove):
 
 class HTTPPermanentRedirect(_HTTPMove):
     """
-    subclass of :class:`~_HTTPMove`
+    subclass of ``_HTTPMove``
 
     This indicates that the requested resource resides permanently
     under a different URI and that the request method must not be

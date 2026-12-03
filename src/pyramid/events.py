@@ -200,7 +200,7 @@ class ContextFound:
     .. note::
 
        As of :app:`Pyramid` 1.0, for backwards compatibility purposes, this
-       event may also be imported as :class:`pyramid.events.AfterTraversal`.
+       event may also be imported as ``pyramid.events.AfterTraversal``.
     """
 
     def __init__(self, request):
@@ -222,7 +222,7 @@ class ApplicationCreated:
     .. note::
 
        For backwards compatibility purposes, this class can also be imported as
-       :class:`pyramid.events.WSGIApplicationCreatedEvent`.  This was the name
+       ``pyramid.events.WSGIApplicationCreatedEvent``.  This was the name
        of the event class before :app:`Pyramid` 1.0.
     """
 

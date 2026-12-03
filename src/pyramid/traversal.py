@@ -445,8 +445,9 @@ def traversal_path_info(path):
     The ``path`` is first decoded from its WSGI representation to text.
     Per the :pep:`3333` spec, ``path`` is first encoded to bytes using the
     Latin-1 encoding; the resulting set of bytes is subsequently decoded to
-    text using the UTF-8 encoding; a :exc:`pyramid.exc.URLDecodeError` is
-    raised if the URL cannot be decoded.
+    text using the UTF-8 encoding; a
+    :exc:`pyramid.exceptions.URLDecodeError` is raised if the URL cannot be
+    decoded.
 
     The ``path`` is split on slashes, creating a list of segments.  If a
     segment name is empty or if it is ``.``, it is ignored.  If a segment
