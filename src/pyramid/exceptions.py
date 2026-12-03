@@ -79,7 +79,85 @@ class URLDecodeError(UnicodeDecodeError):
 
 class ConfigurationError(Exception):
     """Raised when inappropriate input values are supplied to an API
-    method of a :term:`Configurator`"""
+    method of a :term:`Configurator`.
+
+    Some subclasses, such as :class:`MissingSessionFactoryError`, are raised
+    at runtime when an application uses a feature it never configured.
+    """
+
+
+class MissingSessionFactoryError(ConfigurationError, AttributeError):
+    """Raised by :attr:`pyramid.request.Request.session`, and by the default
+    :term:`CSRF storage policy`, when no :term:`session factory` has been
+    registered.
+
+    It is also an :exc:`AttributeError`, so ``hasattr(request, 'session')``
+    and ``getattr(request, 'session', None)`` keep returning a false value.
+
+    .. versionadded:: 2.2
+
+    """
+
+
+class MissingRouteError(ConfigurationError, KeyError):
+    """Raised when generating a URL for a :term:`route` name that has not
+    been added with :meth:`pyramid.config.Configurator.add_route`, for
+    example by :meth:`pyramid.request.Request.route_url`.
+
+    The requested name is available as ``route_name``.  It is also a
+    :exc:`KeyError`.
+
+    .. versionadded:: 2.2
+
+    """
+
+    def __init__(self, route_name):
+        self.route_name = route_name
+        super().__init__(f'No such route named {route_name}')
+
+    def __reduce__(self):
+        return (self.__class__, (self.route_name,))
+
+
+class MissingStaticViewError(ConfigurationError, ValueError):
+    """Raised when generating a URL for an :term:`asset specification` that
+    no static view serves, for example by
+    :meth:`pyramid.request.Request.static_url`.  Register one with
+    :meth:`pyramid.config.Configurator.add_static_view`.
+
+    The requested asset specification or path is available as ``path``.  It
+    is also a :exc:`ValueError`.
+
+    .. versionadded:: 2.2
+
+    """
+
+    def __init__(self, path):
+        self.path = path
+        super().__init__(f'No static URL definition matching {path}')
+
+    def __reduce__(self):
+        return (self.__class__, (self.path,))
+
+
+class MissingRendererFactoryError(ConfigurationError, ValueError):
+    """Raised when a :term:`renderer` is requested whose name or file
+    extension has no registered :term:`renderer factory`, for example
+    rendering ``index.jinja2`` before including ``pyramid_jinja2``.
+
+    The requested renderer type, such as ``'.jinja2'`` or ``'json'``, is
+    available as ``renderer_type``.  It is also a :exc:`ValueError`.
+
+    .. versionadded:: 2.2
+
+    """
+
+    def __init__(self, renderer_type):
+        self.renderer_type = renderer_type
+        super().__init__(f'No such renderer factory {renderer_type}')
+
+    def __reduce__(self):
+        return (self.__class__, (self.renderer_type,))
 
 
 class ConfigurationConflictError(ConfigurationError):

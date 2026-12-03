@@ -19,4 +19,12 @@
 
   .. autoexception:: ConfigurationConflictError
 
+  .. autoexception:: MissingSessionFactoryError
+
+  .. autoexception:: MissingRouteError
+
+  .. autoexception:: MissingStaticViewError
+
+  .. autoexception:: MissingRendererFactoryError
+
   .. autoexception:: URLDecodeError

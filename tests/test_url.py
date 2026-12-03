@@ -588,6 +588,19 @@ class TestURLMethodsMixin(unittest.TestCase):
         mapper.raise_exc = KeyError
         self.assertRaises(KeyError, request.route_url, 'flub', request, a=1)
 
+    def test_route_url_no_such_route(self):
+        from pyramid.exceptions import MissingRouteError
+        from pyramid.interfaces import IRoutesMapper
+
+        request = self._makeOne()
+        request.registry.registerUtility(DummyRoutesMapper(), IRoutesMapper)
+        with self.assertRaises(MissingRouteError) as ctx:
+            request.route_url('flub')
+        # b/c: an unknown route name raised KeyError
+        self.assertIsInstance(ctx.exception, KeyError)
+        self.assertEqual(ctx.exception.route_name, 'flub')
+        self.assertEqual(str(ctx.exception), "'No such route named flub'")
+
     def test_route_url_generate_doesnt_receive_query_or_anchor(self):
         from pyramid.interfaces import IRoutesMapper
 
@@ -787,8 +800,14 @@ class TestURLMethodsMixin(unittest.TestCase):
         self.assertEqual(result, '/foo/1/2/3/extra1/extra2?a=1#foo')
 
     def test_static_url_staticurlinfo_notfound(self):
+        from pyramid.exceptions import MissingStaticViewError
+
         request = self._makeOne()
-        self.assertRaises(ValueError, request.static_url, 'static/foo.css')
+        with self.assertRaises(MissingStaticViewError) as ctx:
+            request.static_url('static/foo.css')
+        # b/c: code catching ValueError keeps working
+        self.assertIsInstance(ctx.exception, ValueError)
+        self.assertEqual(ctx.exception.path, 'tests:static/foo.css')
 
     def test_static_url_abspath(self):
         from pyramid.interfaces import IStaticURLInfo
