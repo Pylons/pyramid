@@ -10,7 +10,7 @@ include CONTRIBUTORS.txt LICENSE.txt COPYRIGHT.txt
 include .flake8 pyproject.toml
 include .mailmap
 include tox.ini .readthedocs.yaml
-include contributing.md RELEASING.txt HACKING.txt TODO.txt
+include contributing.md RELEASING.rst HACKING.rst TODO.txt
 graft .github
 
 global-exclude __pycache__ *.py[cod]
