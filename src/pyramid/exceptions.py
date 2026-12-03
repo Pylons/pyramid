@@ -39,9 +39,10 @@ class PredicateMismatch(HTTPNotFound):
     This exception is raised by multiviews when no view matches
     all given predicates.
 
-    This exception subclasses the :class:`HTTPNotFound` exception for a
-    specific reason: if it reaches the main exception handler, it should
-    be treated as :class:`HTTPNotFound` by any exception view
+    This exception subclasses the
+    :class:`~pyramid.httpexceptions.HTTPNotFound` exception for a specific
+    reason: if it reaches the main exception handler, it should be treated
+    as :class:`~pyramid.httpexceptions.HTTPNotFound` by any exception view
     registrations. Thus, typically, this exception will not be seen
     publicly.
 
@@ -52,10 +53,12 @@ class PredicateMismatch(HTTPNotFound):
     additional predicates, then :class:`PredicateMismatch` will be
     raised if:
 
-    * An original view callable has raised :class:`HTTPForbidden` (thus
-      invoking an exception view); and
+    * An original view callable has raised
+      :class:`~pyramid.httpexceptions.HTTPForbidden` (thus invoking an
+      exception view); and
     * The given request fails to match all predicates for said
-      exception view associated with :class:`HTTPForbidden`.
+      exception view associated with
+      :class:`~pyramid.httpexceptions.HTTPForbidden`.
 
     The same applies to any type of exception being handled by an
     exception view.

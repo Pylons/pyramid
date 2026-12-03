@@ -200,7 +200,7 @@ class ContextFound:
     .. note::
 
        As of :app:`Pyramid` 1.0, for backwards compatibility purposes, this
-       event may also be imported as :class:`pyramid.events.AfterTraversal`.
+       event may also be imported as ``pyramid.events.AfterTraversal``.
     """
 
     def __init__(self, request):
@@ -222,7 +222,7 @@ class ApplicationCreated:
     .. note::
 
        For backwards compatibility purposes, this class can also be imported as
-       :class:`pyramid.events.WSGIApplicationCreatedEvent`.  This was the name
+       ``pyramid.events.WSGIApplicationCreatedEvent``.  This was the name
        of the event class before :app:`Pyramid` 1.0.
     """
 
@@ -239,8 +239,8 @@ class BeforeRender(dict):
     """
     Subscribers to this event may introspect and modify the set of
     :term:`renderer globals` before they are passed to a :term:`renderer`.
-    This event object itself has a dictionary-like interface that can be used
-    for this purpose.  For example::
+    This event object is a :class:`dict` subclass, so the standard dictionary
+    methods can be used for this purpose.  For example::
 
       from pyramid.events import subscriber
       from pyramid.events import BeforeRender
@@ -263,8 +263,8 @@ class BeforeRender(dict):
     ``__contains__`` of the event object).
 
     The dictionary returned from the view is accessible through the
-    :attr:`rendering_val` attribute of a :class:`~pyramid.events.BeforeRender`
-    event.
+    :attr:`~pyramid.interfaces.IBeforeRender.rendering_val` attribute of a
+    :class:`~pyramid.events.BeforeRender` event.
 
     Suppose you return ``{'mykey': 'somevalue', 'mykey2': 'somevalue2'}`` from
     your view callable, like so::
@@ -275,8 +275,9 @@ class BeforeRender(dict):
       def myview(request):
           return {'mykey': 'somevalue', 'mykey2': 'somevalue2'}
 
-    :attr:`rendering_val` can be used to access these values from the
-    :class:`~pyramid.events.BeforeRender` object::
+    :attr:`~pyramid.interfaces.IBeforeRender.rendering_val` can be used to
+    access these values from the :class:`~pyramid.events.BeforeRender`
+    object::
 
       from pyramid.events import subscriber
       from pyramid.events import BeforeRender
@@ -286,9 +287,9 @@ class BeforeRender(dict):
           # {'mykey': 'somevalue'} is returned from the view
           print(event.rendering_val['mykey'])
 
-    In other words, :attr:`rendering_val` is the (non-system) value returned
-    by a view or passed to ``render*`` as ``value``.  This feature is new in
-    Pyramid 1.2.
+    In other words, :attr:`~pyramid.interfaces.IBeforeRender.rendering_val`
+    is the (non-system) value returned by a view or passed to ``render*`` as
+    ``value``.  This feature is new in Pyramid 1.2.
 
     For a description of the values present in the renderer globals dictionary,
     see :ref:`renderer_system_values`.

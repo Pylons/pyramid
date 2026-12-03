@@ -1624,7 +1624,7 @@ class ViewsConfiguratorMixin:
             config.add_forbidden_view(forbidden)
 
         If ``view`` argument is not provided, the view callable defaults to
-        :func:`~pyramid.httpexceptions.default_exceptionresponse_view`.
+        ``pyramid.httpexceptions.default_exceptionresponse_view``.
 
         All arguments have the same meaning as
         :meth:`pyramid.config.Configurator.add_view` and each predicate
@@ -1724,7 +1724,7 @@ class ViewsConfiguratorMixin:
             config.add_notfound_view(notfound)
 
         If ``view`` argument is not provided, the view callable defaults to
-        :func:`~pyramid.httpexceptions.default_exceptionresponse_view`.
+        ``pyramid.httpexceptions.default_exceptionresponse_view``.
 
         All arguments except ``append_slash`` have the same meaning as
         :meth:`pyramid.config.Configurator.add_view` and each predicate
@@ -1758,8 +1758,9 @@ class ViewsConfiguratorMixin:
         The above means that a redirect to a slash-appended route will be
         attempted, but instead of
         :class:`~pyramid.httpexceptions.HTTPTemporaryRedirect`
-        being used, :class:`~pyramid.httpexceptions.HTTPMovedPermanently will
-        be used` for the redirect response if a slash-appended route is found.
+        being used, :class:`~pyramid.httpexceptions.HTTPMovedPermanently`
+        will be used for the redirect response if a slash-appended route is
+        found.
 
         :class:`~pyramid.httpexceptions.HTTPTemporaryRedirect` class is used
         as default response, which is equivalent to
@@ -1955,7 +1956,7 @@ class ViewsConfiguratorMixin:
         The ``content_encodings`` keyword argument is a list of alternative
         file encodings supported in the ``Accept-Encoding`` HTTP Header.
         Alternative files are found using file extensions defined in
-        :attr:`mimetypes.encodings_map`. An encoded asset will be returned
+        :data:`mimetypes.encodings_map`. An encoded asset will be returned
         with the ``Content-Encoding`` header set to the selected encoding.
         If the asset contains alternative encodings then the
         ``Accept-Encoding`` value will be added to the response's ``Vary``

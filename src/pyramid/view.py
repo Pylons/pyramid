@@ -421,8 +421,9 @@ class notfound_view_config:
     The above means that a redirect to a slash-appended route will be
     attempted, but instead of
     :class:`~pyramid.httpexceptions.HTTPTemporaryRedirect`
-    being used, :class:`~pyramid.httpexceptions.HTTPMovedPermanently will
-    be used` for the redirect response if a slash-appended route is found.
+    being used, :class:`~pyramid.httpexceptions.HTTPMovedPermanently`
+    will be used for the redirect response if a slash-appended route is
+    found.
 
     See :ref:`changing_the_notfound_view` for detailed usage information.
 

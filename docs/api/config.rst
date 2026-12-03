@@ -126,10 +126,26 @@
 
         .. versionadded:: 1.3
 
+     .. attribute:: package_name
+
+        The dotted name of the Python :term:`package` this configurator was
+        created for, from its ``package`` argument or the package of its
+        caller.  It is used as a basis to resolve relative paths and asset
+        specifications passed to configuration methods.
+
      .. attribute:: registry
 
         The :term:`application registry` which holds the configuration
         associated with this configurator.
+
+     .. attribute:: root_package
+
+        The package in which the root configurator was created.  It is
+        propagated unchanged to configurators created by
+        :meth:`pyramid.config.Configurator.include`, so add-ons can resolve
+        assets relative to the application's package.
+
+        .. versionadded:: 1.6
 
 .. attribute:: global_registries
 

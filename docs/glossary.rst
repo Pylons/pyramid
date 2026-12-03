@@ -41,7 +41,7 @@ Glossary
      <https://web.archive.org/web/20190127155548/http://repoze.org/>`_ has more information.  The software developed
      "under the brand" is available in a `Subversion repository
      <https://web.archive.org/web/20190103024221/http://svn.repoze.org/>`_.  Pyramid was originally known as
-     :mod:`repoze.bfg`.
+     `repoze.bfg <https://pypi.org/project/repoze.bfg/>`__.
 
    Setuptools
      `Setuptools <https://setuptools.readthedocs.io/en/latest/>`_
@@ -866,7 +866,7 @@ Glossary
 
    renderer globals
       Values injected as names into a renderer by a
-      :class:`pyramid.event.BeforeRender` event.
+      :class:`pyramid.events.BeforeRender` event.
 
    response callback
       A user-defined callback executed by the :term:`router` at a

@@ -133,10 +133,10 @@ class ActionConfiguratorMixin:
         """
         Commit any pending configuration actions. If a configuration
         conflict is detected in the pending configuration actions, this method
-        will raise a :exc:`ConfigurationConflictError`; within the traceback
-        of this error will be information about the source of the conflict,
-        usually including file names and line numbers of the cause of the
-        configuration conflicts.
+        will raise a :exc:`~pyramid.exceptions.ConfigurationConflictError`;
+        within the traceback of this error will be information about the
+        source of the conflict, usually including file names and line numbers
+        of the cause of the configuration conflicts.
 
         .. warning::
            You should think very carefully before manually invoking

@@ -63,6 +63,7 @@ intersphinx_mapping = {
     'cookbook': ('https://docs.pylonsproject.org/projects/pyramid_cookbook/en/latest/', None),
     'deform': ('https://docs.pylonsproject.org/projects/deform/en/latest/', None),
     'jinja2': ('https://docs.pylonsproject.org/projects/pyramid_jinja2/en/latest/', None),
+    'persistent': ('https://persistent.readthedocs.io/en/latest/', None),
     'pylonswebframework': ('https://docs.pylonsproject.org/projects/pylons-webframework/en/latest/', None),
     'python': ('https://docs.python.org/3/', None),
     'pytest': ('https://docs.pytest.org/en/latest/', None),
@@ -114,6 +115,16 @@ today_fmt = '%B %d, %Y'
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 exclude_patterns = ['_themes/README.rst', ]
+
+# References that cannot resolve, ignored when building in nitpicky mode (-n).
+nitpick_ignore = [
+    # Base interface of IExceptionResponse; marked "not an API" in the source.
+    ('py:class', 'pyramid.interfaces.IException'),
+    # Temporary: wrong roles in docstrings inherited from WebOb's Request and
+    # Response.  Remove once a WebOb release with the fix is required.
+    ('py:meth', 'json.dumps'),
+    ('py:meth', 'webob.request.Request.host'),
+]
 
 # If true, the current module name will be prepended to all description
 # unit titles (such as .. function::).

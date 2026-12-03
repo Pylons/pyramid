@@ -90,30 +90,31 @@ This book is divided into four major parts:
    single: repoze.bfg genesis
    single: pyramid genesis
 
-The Genesis of :mod:`repoze.bfg`
+The Genesis of ``repoze.bfg``
 ================================
 
-Before the end of 2010, :app:`Pyramid` was known as :mod:`repoze.bfg`.
+Before the end of 2010, :app:`Pyramid` was known as
+`repoze.bfg <https://pypi.org/project/repoze.bfg/>`__.
 
-I wrote :mod:`repoze.bfg` after many years of writing applications
+I wrote ``repoze.bfg`` after many years of writing applications
 using :term:`Zope`.  Zope provided me with a lot of mileage: it wasn't
 until almost a decade of successfully creating applications using it
 that I decided to write a different web framework.  Although
-:mod:`repoze.bfg` takes inspiration from a variety of web frameworks,
+``repoze.bfg`` takes inspiration from a variety of web frameworks,
 it owes more of its core design to Zope than any other.
 
-The Repoze "brand" existed before :mod:`repoze.bfg` was created.  One
+The Repoze "brand" existed before ``repoze.bfg`` was created.  One
 of the first packages developed as part of the Repoze brand was a
-package named :mod:`repoze.zope2`.  This was a package that allowed
-Zope 2 applications to run under a :term:`WSGI` server without
-modification.  Zope 2 did not have reasonable WSGI support at the
-time.
+package named `repoze.zope2 <https://pypi.org/project/repoze.zope2/>`__.
+This was a package that allowed Zope 2 applications to run under a
+:term:`WSGI` server without modification.  Zope 2 did not have
+reasonable WSGI support at the time.
 
-During the development of the :mod:`repoze.zope2` package, I found
+During the development of the ``repoze.zope2`` package, I found
 that replicating the Zope 2 "publisher" -- the machinery that maps
 URLs to code -- was time-consuming and fiddly.  Zope 2 had evolved
 over many years, and emulating all of its edge cases was extremely
-difficult.  I finished the :mod:`repoze.zope2` package, and it
+difficult.  I finished the ``repoze.zope2`` package, and it
 emulates the normal Zope 2 publisher pretty well.  But during its
 development, it became clear that Zope 2 had simply begun to exceed my
 tolerance for complexity, and I began to look around for simpler
@@ -136,11 +137,11 @@ different framework.  The result is what is now :app:`Pyramid`.
 The Genesis of :app:`Pyramid`
 =============================
 
-What was :mod:`repoze.bfg` has become :app:`Pyramid` as the result of
-a coalition built between the :term:`Repoze` and :term:`Pylons`
-community throughout the year 2010.  By merging technology, we're able
-to reduce duplication of effort, and take advantage of more of each
-others' technology.
+What was `repoze.bfg <https://pypi.org/project/repoze.bfg/>`__ has
+become :app:`Pyramid` as the result of a coalition built between the
+:term:`Repoze` and :term:`Pylons` community throughout the year 2010.
+By merging technology, we're able to reduce duplication of effort, and
+take advantage of more of each others' technology.
 
 .. index::
    single: Bicking, Ian

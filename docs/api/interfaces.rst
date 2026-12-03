@@ -65,6 +65,9 @@ Other Interfaces
   .. autointerface:: IRenderer
      :members:
 
+  .. autointerface:: IRequest
+     :members:
+
   .. autointerface:: IRequestFactory
      :members:
 
@@ -72,6 +75,9 @@ Other Interfaces
      :members:
 
   .. autointerface:: IRouter
+     :members:
+
+  .. autointerface:: IExecutionPolicy
      :members:
 
   .. autointerface:: IViewMapperFactory

@@ -53,7 +53,7 @@ class static_view:
 
     ``content_encodings`` is a list of alternative file encodings supported
     in the ``Accept-Encoding`` HTTP Header. Alternative files are found using
-    file extensions defined in :attr:`mimetypes.encodings_map`. An encoded
+    file extensions defined in :data:`mimetypes.encodings_map`. An encoded
     asset will be returned with the ``Content-Encoding`` header set to the
     selected encoding. If the asset contains alternative encodings then the
     ``Accept-Encoding`` value will be added to the response's ``Vary`` header.
