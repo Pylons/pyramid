@@ -26,6 +26,13 @@ Features
 Bug Fixes
 ---------
 
+- ``Request.session`` now raises
+  ``pyramid.exceptions.SessionConfigurationError`` when no session factory
+  has been registered. The new class subclasses both ``ConfigurationError``
+  (as the property has always documented) and ``AttributeError`` (which the
+  code raised, so existing handlers keep working).
+  See https://github.com/Pylons/pyramid/issues/3627
+
 - The deprecated ACL-related aliases in ``pyramid.security`` (``Everyone``,
   ``Authenticated``, ``Allow``, ``Deny``, ``ALL_PERMISSIONS``, ``DENY_ALL``,
   ``AllPermissionsList``, ``ACLAllowed`` and ``ACLDenied``) are now the same

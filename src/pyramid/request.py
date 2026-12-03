@@ -6,6 +6,7 @@ from zope.interface import implementer
 from zope.interface.interface import InterfaceClass
 
 from pyramid.decorator import reify
+from pyramid.exceptions import SessionConfigurationError
 from pyramid.i18n import LocalizerRequestMixin
 from pyramid.interfaces import (
     IRequest,
@@ -195,7 +196,7 @@ class Request(
         :class:`pyramid.exceptions.ConfigurationError` will be raised"""
         factory = self.registry.queryUtility(ISessionFactory)
         if factory is None:
-            raise AttributeError(
+            raise SessionConfigurationError(
                 'No session factory registered '
                 '(see the Sessions chapter of the Pyramid documentation)'
             )

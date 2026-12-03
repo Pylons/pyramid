@@ -79,6 +79,16 @@ class ConfigurationError(Exception):
     method of a :term:`Configurator`"""
 
 
+class SessionConfigurationError(ConfigurationError, AttributeError):
+    """Raised when a :term:`session` is requested but no :term:`session
+    factory` has been registered with the :term:`Configurator`.
+
+    This is a subclass of both :class:`ConfigurationError` (as documented by
+    :attr:`pyramid.request.Request.session`) and :class:`AttributeError`, so
+    that existing code catching ``AttributeError`` keeps working.
+    """
+
+
 class ConfigurationConflictError(ConfigurationError):
     """Raised when a configuration conflict is detected during action
     processing"""

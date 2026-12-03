@@ -104,9 +104,19 @@ class TestRequest(unittest.TestCase):
         self.assertEqual(inst.__dict__['session'], 'orangejuice')
 
     def test_session_not_configured(self):
+        from pyramid.exceptions import (
+            ConfigurationError,
+            SessionConfigurationError,
+        )
+
         inst = self._makeOne()
         inst.registry = self.config.registry
-        self.assertRaises(AttributeError, getattr, inst, 'session')
+        with self.assertRaises(SessionConfigurationError) as ctx:
+            inst.session
+        # documented type
+        self.assertIsInstance(ctx.exception, ConfigurationError)
+        # back-compat with code catching AttributeError
+        self.assertIsInstance(ctx.exception, AttributeError)
 
     def test_setattr_and_getattr_dotnotation(self):
         inst = self._makeOne()
