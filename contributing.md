@@ -13,6 +13,7 @@ You can contribute to this project in several ways.
 Git branches and their purpose and status at the time of this writing are listed below.
 
 * [main](https://github.com/Pylons/pyramid/) - The branch on which further development takes place. The default branch on GitHub.
+* [2.2-branch](https://github.com/Pylons/pyramid/tree/2.2-branch) - The branch for the upcoming 2.2 release, currently in pre-release.
 * [2.1-branch](https://github.com/Pylons/pyramid/tree/2.1-branch) - The branch classified as "stable" or "latest".
 * [2.0-branch](https://github.com/Pylons/pyramid/tree/2.0-branch) - The oldest actively maintained and stable branch.
 

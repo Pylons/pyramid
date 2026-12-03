@@ -7,7 +7,7 @@ where = ["src"]
 
 [project]
 name = "pyramid"
-version = "2.2.dev0"
+version = "2.2a1"
 description = "The Pyramid Web Framework, a Pylons project"
 
 authors = [
@@ -69,8 +69,8 @@ python = "pyramid.scripts.pshell:python_shell_runner"
 Homepage = "https://trypyramid.com"
 Repository = "https://github.com/Pylons/pyramid"
 Issues = "https://github.com/Pylons/pyramid/issues"
-Documentation = "https://docs.pylonsproject.org/projects/pyramid/en/main/"
-Changelog = "https://docs.pylonsproject.org/projects/pyramid/en/main/changes.html"
+Documentation = "https://docs.pylonsproject.org/projects/pyramid/en/2.2-branch/"
+Changelog = "https://docs.pylonsproject.org/projects/pyramid/en/2.2-branch/whatsnew-2.2.html"
 
 [dependency-groups]
 docs = [

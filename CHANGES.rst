@@ -1,5 +1,5 @@
-unreleased
-==========
+2.2a1 (pending)
+===============
 
 Features
 --------
