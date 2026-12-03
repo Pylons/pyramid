@@ -95,3 +95,13 @@ Documentation Enhancements
 
 - Improve rendering of API Documentation by removing the prefixes to APIs in the sidebar.
   See https://github.com/Pylons/pyramid/pull/3834
+
+- Fix broken cross-references throughout the narrative docs and API docstrings, which rendered as unlinked text.
+  Add missing API documentation for :meth:`pyramid.config.Configurator.add_cache_buster`, :meth:`pyramid.config.Configurator.set_response_factory`, :attr:`pyramid.config.Configurator.package_name`, :attr:`pyramid.config.Configurator.root_package`, :class:`pyramid.exceptions.ConfigurationConflictError`, :class:`pyramid.httpexceptions.HTTPSuccessful`, :class:`pyramid.httpexceptions.HTTPImATeapot`, :data:`pyramid.authorization.Allow`, :data:`pyramid.authorization.Deny`, :class:`pyramid.i18n.TranslationString`, :class:`pyramid.interfaces.IRequest`, :class:`pyramid.interfaces.IExecutionPolicy`, :func:`pyramid.traversal.traversal_path_info`, :class:`pyramid.testing.DummySecurityPolicy` and :attr:`pyramid.request.RequestLocalCache.NO_VALUE`.
+  See https://github.com/Pylons/pyramid/pull/3870, https://github.com/Pylons/pyramid/pull/3871 and https://github.com/Pylons/pyramid/pull/3872
+
+- Build the docs with Sphinx's nitpicky mode, so new broken references fail the build.
+  See https://github.com/Pylons/pyramid/pull/3872
+
+- Set ``requires-python = ">=3.11"`` in the ``pyproject.toml`` of the wiki and wiki2 tutorial projects, to match :app:`Pyramid` and ``pyramid-cookiecutter-starter``.
+  They previously still allowed Python 3.8.
