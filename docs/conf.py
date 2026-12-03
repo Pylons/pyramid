@@ -74,6 +74,9 @@ intersphinx_mapping = {
     'venusian': ('https://docs.pylonsproject.org/projects/venusian/en/latest/', None),
     'webtest': ('https://docs.pylonsproject.org/projects/webtest/en/latest/', None),
     'webob': ('https://docs.pylonsproject.org/projects/webob/en/latest/', None),
+    'babel': ('https://babel.readthedocs.io/en/latest/', None),
+    'zopecomponent': ('https://zopecomponent.readthedocs.io/en/latest/', None),
+    'zopeinterface': ('https://zopeinterface.readthedocs.io/en/latest/', None),
     'zcml': (
     'https://docs.pylonsproject.org/projects/pyramid_zcml/en/latest/', None),
 }

@@ -170,10 +170,11 @@ you will reach the filesystem root directory.
 
   If you'd rather not manage the ``__name__`` and ``__parent__`` attributes of
   your resources "by hand", an add-on package named
-  :mod:`pyramid_traversalwrapper` can help.
+  `pyramid_traversalwrapper <https://pypi.org/project/pyramid_traversalwrapper/>`_
+  can help.
 
   In order to use this helper feature, you must first install the
-  :mod:`pyramid_traversalwrapper` package (available via PyPI), then register
+  ``pyramid_traversalwrapper`` package (available via PyPI), then register
   its ``ModelGraphTraverser`` as the traversal policy, rather than the default
   :app:`Pyramid` traverser. The package contains instructions for doing so.
 
@@ -565,7 +566,7 @@ The interface object used must be an instance of a class that inherits from
 
 A resource class may implement zero or more interfaces.  You specify that a
 resource implements an interface by using the
-:func:`zope.interface.implementer` function as a class decorator.  The above
+:class:`zope.interface.implementer` function as a class decorator.  The above
 ``BlogEntry`` resource implements the ``IBlogEntry`` interface.
 
 You can also specify that a particular resource *instance* provides an

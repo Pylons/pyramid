@@ -490,7 +490,7 @@ keys added to the renderer globals dictionary by all
 must be unique.
 
 The dictionary returned from the view is accessible through the
-:attr:`rendering_val` attribute of a :class:`~pyramid.events.BeforeRender`
+:attr:`~pyramid.interfaces.IBeforeRender.rendering_val` attribute of a :class:`~pyramid.events.BeforeRender`
 event.
 
 Suppose you return ``{'mykey': 'somevalue', 'mykey2': 'somevalue2'}`` from your
@@ -505,7 +505,7 @@ view callable, like so:
     def myview(request):
         return {'mykey': 'somevalue', 'mykey2': 'somevalue2'}
 
-:attr:`rendering_val` can be used to access these values from the
+:attr:`~pyramid.interfaces.IBeforeRender.rendering_val` can be used to access these values from the
 :class:`~pyramid.events.BeforeRender` object:
 
 .. code-block:: python
@@ -553,7 +553,7 @@ A response callback is a callable which accepts two positional parameters:
 No response callback is called if an unhandled exception happens in application
 code, or if the response object returned by a :term:`view callable` is invalid.
 Response callbacks *are*, however, invoked when a :term:`exception view` is
-rendered successfully.  In such a case, the :attr:`request.exception` attribute
+rendered successfully.  In such a case, the :attr:`request.exception <pyramid.request.Request.exception>` attribute
 of the request when it enters a response callback will be an exception object
 instead of its default value of ``None``.
 
@@ -755,7 +755,7 @@ The API that must be implemented by a class that provides
             self.physical_path_tuple =  some_function_of(resource, request)
 
 The default context URL generator is available for perusal as the class
-:class:`pyramid.traversal.ResourceURL` in the `traversal module <../_modules/pyramid/traversal.html>`_.
+``pyramid.traversal.ResourceURL`` in the `traversal module <../_modules/pyramid/traversal.html>`_.
 
 See :meth:`pyramid.config.Configurator.add_resource_url_adapter` for more
 information.

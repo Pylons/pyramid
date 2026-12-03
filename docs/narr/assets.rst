@@ -210,7 +210,7 @@ In order to configure this in your application, the first step is to compress yo
 For example, update your static asset pipeline to export ``.gz`` versions of every file.
 Second, add ``content_encodings=['gzip']`` when invoking :meth:`pyramid.config.Configurator.add_static_view`.
 
-The encoded file extensions are determined by :attr:`mimetypes.encodings_map`.
+The encoded file extensions are determined by :data:`mimetypes.encodings_map`.
 So, if your desired encoding is missing, you'll need to add it there:
 
 .. code-block:: python
@@ -375,7 +375,7 @@ Accessing Static Assets
 In addition to serving static assets, your application may need to access asset
 data.  Pyramid provides two methods for this:
 
-- During configuration, you can use :meth:`pyramid.config.Configuration.resolve_asset`.
+- During configuration, you can use :meth:`pyramid.config.Configurator.resolve_asset`.
 - During a request, you can use :meth:`pyramid.request.Request.resolve_asset`.
 
 Both these methods accept a single argument of a :term:`asset specification` as
@@ -876,9 +876,9 @@ exists in the override path, the original asset is used.
 
 Asset overrides can actually override assets other than templates and static
 files.  Any software which uses the
-:func:`pkg_resources.get_resource_filename`,
-:func:`pkg_resources.get_resource_stream`, or
-:func:`pkg_resources.get_resource_string` APIs will obtain an overridden file
+``resource_filename``, ``resource_stream``, or ``resource_string`` APIs of
+`pkg_resources <https://pypi.org/project/setuptools/>`_ will obtain an
+overridden file
 when an override is used.
 
 .. versionadded:: 1.6
