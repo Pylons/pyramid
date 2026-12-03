@@ -451,8 +451,9 @@ def setUp(
     :func:`zope.component.getAdapter`, and so on) to use the registry
     constructed by ``setUp`` as the value it returns from
     :func:`zope.component.getSiteManager`.  If the
-    :mod:`zope.component` package cannot be imported, or if
-    ``hook_zca`` is ``False``, the hook will not be set.
+    `zope.component <https://pypi.org/project/zope.component/>`__ package
+    cannot be imported, or if ``hook_zca`` is ``False``, the hook will not
+    be set.
 
     If ``settings`` is not ``None``, it must be a dictionary representing the
     values passed to a Configurator as its ``settings=`` argument.
@@ -516,9 +517,10 @@ def tearDown(unhook_zca=True):
     :func:`pyramid.testing.setUp` in its ``setUp`` method.
 
     If the ``unhook_zca`` argument is ``True`` (the default), call
-    :func:`zope.component.getSiteManager.reset`.  This undoes the
+    ``zope.component.getSiteManager.reset``.  This undoes the
     action of :func:`pyramid.testing.setUp` when called with the
-    argument ``hook_zca=True``.  If :mod:`zope.component` cannot be
+    argument ``hook_zca=True``.  If
+    `zope.component <https://pypi.org/project/zope.component/>`__ cannot be
     imported, ``unhook_zca`` is set to ``False``.
     """
     global have_zca

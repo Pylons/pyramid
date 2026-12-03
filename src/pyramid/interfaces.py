@@ -26,7 +26,7 @@ class IBeforeTraversal(Interface):
     """
     An event type that is emitted after :app:`Pyramid` attempted to find a
     route but before it calls any traversal or view code. See the documentation
-    attached to :class:`pyramid.events.Routefound` for more information.
+    attached to :class:`pyramid.events.BeforeTraversal` for more information.
     """
 
     request = Attribute('The request object')
@@ -1305,7 +1305,7 @@ class IIntrospector(Interface):
         using the same category/discriminator.
 
         This method is not typically called directly, instead it's called
-        indirectly by :meth:`pyramid.interfaces.IIntrospector.register`"""
+        indirectly by :meth:`pyramid.interfaces.IIntrospectable.register`"""
 
     def relate(*pairs):
         """Given any number of ``(category_name, discriminator)`` pairs
@@ -1316,7 +1316,7 @@ class IIntrospector(Interface):
         pair has already been associated with another.
 
         This method is not typically called directly, instead it's called
-        indirectly by :meth:`pyramid.interfaces.IIntrospector.register`
+        indirectly by :meth:`pyramid.interfaces.IIntrospectable.register`
         """
 
     def unrelate(*pairs):
@@ -1328,7 +1328,7 @@ class IIntrospector(Interface):
         pair is not already related to another.
 
         This method is not typically called directly, instead it's called
-        indirectly by :meth:`pyramid.interfaces.IIntrospector.register`
+        indirectly by :meth:`pyramid.interfaces.IIntrospectable.register`
         """
 
 

@@ -171,7 +171,7 @@ class URLMethodsMixin:
 
            Python data structures that are passed as ``_query`` which are
            sequences or dictionaries are turned into a string under the same
-           rules as when run through :func:`urllib.urlencode` with the
+           rules as when run through :func:`urllib.parse.urlencode` with the
            ``doseq`` argument equal to ``True``.  This means that sequences can
            be passed as values, and a k=v pair will be placed into the query
            string for each value.
@@ -362,7 +362,7 @@ class URLMethodsMixin:
 
            Python data structures that are passed as ``query`` which are
            sequences or dictionaries are turned into a string under the same
-           rules as when run through :func:`urllib.urlencode` with the
+           rules as when run through :func:`urllib.parse.urlencode` with the
            ``doseq`` argument equal to ``True``.  This means that sequences can
            be passed as values, and a k=v pair will be placed into the query
            string for each value.

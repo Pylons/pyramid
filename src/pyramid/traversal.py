@@ -56,7 +56,7 @@ def find_resource(resource, path):
     empty string is passed as ``path``, the ``resource`` passed in will
     be returned.  Resource path strings must be escaped in the following
     manner: each path segment must be UTF-8 encoded and escaped via Python's
-    :mod:`urllib.quote`. For example, ``/path/to%20the/La%20Pe%C3%B1a``
+    :func:`urllib.parse.quote`. For example, ``/path/to%20the/La%20Pe%C3%B1a``
     (absolute) or ``to%20the/La%20Pe%C3%B1a`` (relative).  The
     :func:`pyramid.traversal.resource_path` function generates strings
     which follow these rules (albeit only absolute ones). The text may not
@@ -120,7 +120,7 @@ def resource_path(resource, *elements):
 
     Resource path strings returned will be escaped in the following
     manner: each path segment will be encoded as UTF-8 and escaped via
-    Python's :mod:`urllib.quote`.
+    Python's :func:`urllib.parse.quote`.
     For example, ``/path/to%20the/La%20Pe%C3%B1a``.
 
     This function is a logical inverse of
@@ -245,7 +245,7 @@ def traverse(resource, path):
     empty string is passed as ``path``, the ``resource`` passed in will
     be returned.  Resource path strings must be escaped in the following
     manner: each path segment must be encoded as UTF-8 and escaped via
-    Python's :mod:`urllib.quote`. For example,
+    Python's :func:`urllib.parse.quote`. For example,
     ``/path/to%20the/La%20Pe%C3%B1a`` (absolute) or
     ``to%20the/La%20Pe%C3%B1a`` (relative).  The
     :func:`pyramid.traversal.resource_path` function generates strings
@@ -547,7 +547,7 @@ def quote_path_segment(segment, safe=PATH_SEGMENT_SAFE):
 
     You may pass a string of characters that need not be encoded as
     the ``safe`` argument to this function.  This corresponds to the
-    ``safe`` argument to :mod:`urllib.quote`.
+    ``safe`` argument to :func:`urllib.parse.quote`.
 
     .. note::
 
