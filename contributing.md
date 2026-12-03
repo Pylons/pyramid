@@ -20,4 +20,4 @@ Older branches are not actively maintained. In general, two stable branches and 
 
 ## Developing
 
-Follow the instructions in [HACKING.txt](https://github.com/Pylons/pyramid/blob/main/HACKING.txt) to install Pyramid and the tools needed to run its tests and build its documentation.
+Follow the instructions in [HACKING.rst](https://github.com/Pylons/pyramid/blob/main/HACKING.rst) to install Pyramid and the tools needed to run its tests and build its documentation.

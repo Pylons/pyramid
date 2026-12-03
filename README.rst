@@ -51,7 +51,7 @@ for documentation, reporting bugs, and getting support.
 Developing and Contributing
 ---------------------------
 
-See `HACKING.txt <https://github.com/Pylons/pyramid/blob/main/HACKING.txt>`_ and
+See `HACKING.rst <https://github.com/Pylons/pyramid/blob/main/HACKING.rst>`_ and
 `contributing.md <https://github.com/Pylons/pyramid/blob/main/contributing.md>`_
 for guidelines on running tests, adding features, coding style, and updating
 documentation when developing in or contributing to Pyramid.
