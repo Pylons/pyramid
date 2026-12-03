@@ -52,7 +52,9 @@
      .. automethod:: add_translation_dirs
      .. automethod:: set_locale_negotiator
 
-   :methodcategory:`Overriding Assets`
+   :methodcategory:`Accessing and Overriding Assets`
+
+     .. automethod:: resolve_asset
 
      .. automethod:: override_asset(to_override, override_with)
 
