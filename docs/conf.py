@@ -63,6 +63,7 @@ intersphinx_mapping = {
     'cookbook': ('https://docs.pylonsproject.org/projects/pyramid_cookbook/en/latest/', None),
     'deform': ('https://docs.pylonsproject.org/projects/deform/en/latest/', None),
     'jinja2': ('https://docs.pylonsproject.org/projects/pyramid_jinja2/en/latest/', None),
+    'persistent': ('https://persistent.readthedocs.io/en/latest/', None),
     'pylonswebframework': ('https://docs.pylonsproject.org/projects/pylons-webframework/en/latest/', None),
     'python': ('https://docs.python.org/3/', None),
     'pytest': ('https://docs.pytest.org/en/latest/', None),

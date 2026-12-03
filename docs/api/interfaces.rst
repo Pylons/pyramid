@@ -65,6 +65,9 @@ Other Interfaces
   .. autointerface:: IRenderer
      :members:
 
+  .. autointerface:: IRequest
+     :members:
+
   .. autointerface:: IRequestFactory
      :members:
 

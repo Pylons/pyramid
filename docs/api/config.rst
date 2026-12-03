@@ -126,6 +126,13 @@
 
         .. versionadded:: 1.3
 
+     .. attribute:: package_name
+
+        The dotted name of the Python :term:`package` this configurator was
+        created for, from its ``package`` argument or the package of its
+        caller.  It is used as a basis to resolve relative paths and asset
+        specifications passed to configuration methods.
+
      .. attribute:: registry
 
         The :term:`application registry` which holds the configuration
