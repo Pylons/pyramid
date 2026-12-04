@@ -66,6 +66,17 @@ def package_path(package_or_module):
     return _package_path(package_name(package_or_module))
 
 
+deprecated(
+    'package_path',
+    (
+        'Accessing package contents via file paths is discouraged, as the '
+        'package may not exist in the filesystem and need to be unpacked to a '
+        'temporary directory.  There is no direct replacement; consider '
+        'whether the new asset APIs can meet your needs.'
+    ),
+)
+
+
 @functools.lru_cache(maxsize=None)
 def _package_path(pkg_name):
     pkg_ref = importlib.resources.files(pkg_name)

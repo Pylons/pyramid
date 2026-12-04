@@ -106,7 +106,8 @@ class TestPackagePath(unittest.TestCase):
         _package_path.cache_clear()
 
     def _callFUT(self, package):
-        from pyramid.path import package_path
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.path import package_path
 
         return package_path(package)
 
