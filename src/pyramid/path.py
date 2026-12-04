@@ -12,6 +12,22 @@ from pyramid.interfaces import IAssetDescriptor, IPackageOverrides
 
 
 def caller_path(path, level=2):
+    """
+    Return an absolute filesystem path for ``path``, resolved relative to
+    the directory of the calling package.
+
+    If ``path`` is already absolute, it is returned unchanged.  Otherwise it is
+    joined onto the filesystem path of the package that is calling
+    ``caller_path`` itself.
+
+    .. deprecated:: 2.2
+
+        Accessing package contents via file paths is discouraged, as the
+        package may not exist in the filesystem and need to be unpacked to a
+        temporary directory.  There is no direct replacement; consider
+        whether the new :ref:`asset APIs <accessing_assets>` can meet your
+        needs.
+    """
     if not os.path.isabs(path):
         module = caller_module(level + 1)
         prefix = package_path(module)
@@ -63,6 +79,18 @@ def caller_package(level=2, caller_module=caller_module):
 
 
 def package_path(package_or_module):
+    """
+    Return the filesystem path of a package or module's directory.
+
+    .. deprecated:: 2.2
+
+        Accessing package contents via file paths is discouraged, as the
+        package may not exist in the filesystem and need to be unpacked to a
+        temporary directory.  Consider whether the new
+        :ref:`asset APIs <accessing_assets>` can meet your needs.  If you
+        still need a path, use
+        ``str(pyramid.path.ref_filename(importlib.resources.files(pkg)))``.
+    """
     return _package_path(package_name(package_or_module))
 
 
