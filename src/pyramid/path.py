@@ -71,8 +71,10 @@ deprecated(
     (
         'Accessing package contents via file paths is discouraged, as the '
         'package may not exist in the filesystem and need to be unpacked to a '
-        'temporary directory.  There is no direct replacement; consider '
-        'whether the new asset APIs can meet your needs.'
+        'unpacked to a temporary directory.  Consider whether the new '
+        'asset APIs can meet your needs.  If you still need a path, use '
+        '``str(pyramid.path.ref_filename('
+        'importlib.resources.files(pkg)))``.'
     ),
 )
 
