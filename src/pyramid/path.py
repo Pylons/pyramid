@@ -19,6 +19,17 @@ def caller_path(path, level=2):
     return path
 
 
+deprecated(
+    'caller_path',
+    (
+        'Accessing package contents via file paths is discouraged, as the '
+        'package may not exist in the filesystem and need to be unpacked to a '
+        'temporary directory.  There is no direct replacement; consider '
+        'whether the new asset APIs can meet your needs.'
+    ),
+)
+
+
 def caller_module(level=2, sys=sys):
     module_globals = sys._getframe(level).f_globals
     module_name = module_globals.get('__name__') or '__main__'

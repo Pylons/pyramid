@@ -9,7 +9,8 @@ here = os.path.abspath(os.path.dirname(__file__))
 
 class TestCallerPath(unittest.TestCase):
     def _callFUT(self, path, level=2):
-        from pyramid.path import caller_path
+        with self.assertWarns(DeprecationWarning):
+            from pyramid.path import caller_path
 
         return caller_path(path, level)
 
