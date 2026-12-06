@@ -418,6 +418,93 @@ class TestURLMethodsMixin(unittest.TestCase):
         self.assertEqual(result, 'http://example.com:5432/1/2/3')
         self.assertEqual(route.kw, {'fred': ('', 'a', 'b', 'c', '')})
 
+    def test_resource_url_with_route_name_stararg_prefixed_by_slash(self):
+        # the route pattern ends with ``/`` before the stararg, so the
+        # leading empty segment of the virtual path must be dropped to
+        # avoid generating ``/1/2//a/b/`` (see #1278)
+        from pyramid.interfaces import IRoutesMapper
+
+        environ = {
+            'wsgi.url_scheme': 'http',
+            'SERVER_PORT': '8080',
+            'SERVER_NAME': 'example.com',
+        }
+        request = self._makeOne(environ)
+        adapter = self._registerResourceURL(request.registry)
+        adapter.virtual_path_tuple = ('', 'a', 'b', '')
+        route = DummyRoute('/1/2/a/b/')
+        route.pattern = '/1/2/*traverse'
+        mapper = DummyRoutesMapper(route)
+        request.registry.registerUtility(mapper, IRoutesMapper)
+        root = DummyContext()
+        result = request.resource_url(root, route_name='foo')
+        self.assertEqual(result, 'http://example.com:5432/1/2/a/b/')
+        self.assertEqual(route.kw, {'traverse': ('a', 'b', '')})
+
+    def test_resource_url_with_route_name_stararg_not_prefixed_by_slash(self):
+        # the route pattern does not end with ``/`` before the stararg, so
+        # the leading empty segment is required to keep the separator
+        from pyramid.interfaces import IRoutesMapper
+
+        environ = {
+            'wsgi.url_scheme': 'http',
+            'SERVER_PORT': '8080',
+            'SERVER_NAME': 'example.com',
+        }
+        request = self._makeOne(environ)
+        adapter = self._registerResourceURL(request.registry)
+        adapter.virtual_path_tuple = ('', 'a', 'b', '')
+        route = DummyRoute('/1/2/a/b/')
+        route.pattern = '/1/2*traverse'
+        mapper = DummyRoutesMapper(route)
+        request.registry.registerUtility(mapper, IRoutesMapper)
+        root = DummyContext()
+        result = request.resource_url(root, route_name='foo')
+        self.assertEqual(result, 'http://example.com:5432/1/2/a/b/')
+        self.assertEqual(route.kw, {'traverse': ('', 'a', 'b', '')})
+
+    def test_resource_url_with_route_name_root_resource(self):
+        from pyramid.interfaces import IRoutesMapper
+
+        environ = {
+            'wsgi.url_scheme': 'http',
+            'SERVER_PORT': '8080',
+            'SERVER_NAME': 'example.com',
+        }
+        request = self._makeOne(environ)
+        adapter = self._registerResourceURL(request.registry)
+        adapter.virtual_path_tuple = ('',)
+        route = DummyRoute('/1/2/')
+        route.pattern = '/1/2/*traverse'
+        mapper = DummyRoutesMapper(route)
+        request.registry.registerUtility(mapper, IRoutesMapper)
+        root = DummyContext()
+        result = request.resource_url(root, route_name='foo')
+        self.assertEqual(result, 'http://example.com:5432/1/2/')
+        self.assertEqual(route.kw, {'traverse': ()})
+
+    def test_resource_url_with_route_name_no_stararg_in_pattern(self):
+        # a route whose pattern has no trailing stararg: the remainder is
+        # passed through unchanged (it is ignored by route generation)
+        from pyramid.interfaces import IRoutesMapper
+
+        environ = {
+            'wsgi.url_scheme': 'http',
+            'SERVER_PORT': '8080',
+            'SERVER_NAME': 'example.com',
+        }
+        request = self._makeOne(environ)
+        adapter = self._registerResourceURL(request.registry)
+        adapter.virtual_path_tuple = ('', 'a', 'b', '')
+        route = DummyRoute('/1/2/3')
+        route.pattern = '/1/2/3'
+        mapper = DummyRoutesMapper(route)
+        request.registry.registerUtility(mapper, IRoutesMapper)
+        root = DummyContext()
+        result = request.resource_url(root, route_name='foo')
+        self.assertEqual(result, 'http://example.com:5432/1/2/3')
+        self.assertEqual(route.kw, {'traverse': ('', 'a', 'b', '')})
+
     def test_resource_path(self):
         request = self._makeOne()
         self._registerResourceURL(request.registry)
@@ -1434,6 +1521,7 @@ class DummyRoutesMapper:
 class DummyRoute:
     pregenerator = None
     name = 'route'
+    pattern = None
 
     def __init__(self, result='/1/2/3'):
         self.result = result

@@ -56,6 +56,21 @@ def parse_url_overrides(request, kw):
     return app_url, qs, frag
 
 
+def _route_remainder_follows_slash(reg, route_name):
+    """Return ``True`` if the route named ``route_name`` has a trailing
+    ``*stararg`` whose pattern prefix already ends with a slash (e.g.
+    ``/foo/*traverse`` as opposed to ``/foo*traverse``)."""
+    mapper = reg.queryUtility(IRoutesMapper)
+    route = mapper.get_route(route_name) if mapper is not None else None
+    pattern = getattr(route, 'pattern', None)
+    if not pattern:
+        return False
+    prefix, star, remainder = pattern.rpartition('*')
+    if not star or not remainder.isidentifier():
+        return False
+    return prefix.endswith('/')
+
+
 class URLMethodsMixin:
     """Request methods mixin for BaseRequest having to do with URL
     generation"""
@@ -534,6 +549,18 @@ class URLMethodsMixin:
                 # virtual_path_tuple
                 remainder = tuple(url_adapter.virtual_path.split('/'))
             remainder_name = kw.get('route_remainder_name', 'traverse')
+            # A pattern such as ``/foo/*traverse`` already ends with the
+            # slash that separates the pattern from the stararg, so the
+            # leading empty segment of the resource's virtual path must be
+            # dropped or the generated url gets a duplicated slash
+            # (e.g. ``/foo//traverse``).  For ``/foo*traverse`` the empty
+            # segment is required to keep that slash.
+            if (
+                remainder
+                and remainder[0] == ''
+                and _route_remainder_follows_slash(reg, route_name)
+            ):
+                remainder = remainder[1:]
             urlkw[remainder_name] = remainder
 
             if 'route_kw' in kw:
