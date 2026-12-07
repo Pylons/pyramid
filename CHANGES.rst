@@ -16,6 +16,28 @@ Features
 - Add support for Python 3.15.
   See https://github.com/Pylons/pyramid/pull/3840
 
+- Add exceptions raised at runtime when an application uses a feature it never
+  configured.  Each subclasses ``pyramid.exceptions.ConfigurationError`` and
+  also inherits the exception raised there before, so existing ``except``
+  clauses keep working:
+
+  - ``MissingSessionFactoryError`` (an ``AttributeError``) from
+    ``request.session`` and the default CSRF storage policy when no session
+    factory is registered.
+
+  - ``MissingRouteError`` (a ``KeyError``) when generating a URL for an
+    unknown route name, available as ``route_name``.
+
+  - ``MissingStaticViewError`` (a ``ValueError``) when generating a static URL
+    that no static view serves.  The requested path is available as
+    ``path``.
+
+  - ``MissingRendererFactoryError`` (a ``ValueError``) when no renderer factory
+    is registered for a renderer name or extension, available as
+    ``renderer_type``.
+
+  See https://github.com/Pylons/pyramid/issues/3627
+
 - Speed up configuration conflict resolution during ``config.commit()`` and
   ``config.make_wsgi_app()``. Actions are no longer removed from the pending
   list one at a time, which was quadratic in the number of actions and slowed
@@ -136,12 +158,6 @@ Backward Incompatibilities
 - ``pyramid.path.PkgResourcesAssetDescriptor`` is now an alias of ``pyramid.path.ImportlibResourcesAssetDescriptor``.
   See https://github.com/Pylons/pyramid/pull/3843
 
-- Remove ``pyramid.path.caller_path``.
-  See https://github.com/Pylons/pyramid/pull/3849
-
-- Remove ``pyramid.path.package_path``.
-  See https://github.com/Pylons/pyramid/pull/3849
-
 Deprecations
 ------------
 
@@ -156,18 +172,28 @@ Deprecations
   Use the new :ref:`asset APIs <accessing_assets>` instead, which accept asset specifications directly and can make parsing specification strings unnecessary in many cases.
   See https://github.com/Pylons/pyramid/pull/3849
 
-- Deprecate ``pyramid.asset.asset_spec_from_abspath``.
-  Accessing package contents via file paths is discouraged, as the package may not exist in the filesystem and need to be unpacked to a temporary directory.
-  There is no direct replacement; consider whether the new :ref:`asset APIs <accessing_assets>` can meet your needs.
-  See https://github.com/Pylons/pyramid/pull/3849
-
-- Deprecate ``pyramid.asset.abspath_from_asset_spec``.
-  Use :meth:`pyramid.interfaces.IAssetDescriptor.abspath` via the new :ref:`asset APIs <accessing_assets>` instead, e.g., ``request.resolve_asset(spec).abspath()``.
-  See https://github.com/Pylons/pyramid/pull/3849
-
 - Deprecate ``pyramid.resource``.
   This has been a non-API backwards compatibility shim since Pyramid 1.0; importing it will now trigger a warning.
   See https://github.com/Pylons/pyramid/pull/3849
+
+- Deprecate APIs that access package contents via filesystem paths.
+  The package may not exist on the filesystem and may need to be unpacked to a temporary directory, so the new :ref:`asset APIs <accessing_assets>` are preferred.
+
+  - Deprecate ``pyramid.asset.asset_spec_from_abspath``.
+    There is no direct replacement.
+    See https://github.com/Pylons/pyramid/pull/3849
+
+  - Deprecate ``pyramid.asset.abspath_from_asset_spec``.
+    Use :meth:`pyramid.interfaces.IAssetDescriptor.abspath` instead, e.g., ``request.resolve_asset(spec).abspath()``.
+    See https://github.com/Pylons/pyramid/pull/3849
+
+  - Deprecate ``pyramid.path.caller_path``.
+    There is no direct replacement.
+    See https://github.com/Pylons/pyramid/pull/3873
+
+  - Deprecate ``pyramid.path.package_path``.
+    If a path is still necessary, use ``str(pyramid.path.ref_filename(importlib.resources.files(pkg)))``.
+    See https://github.com/Pylons/pyramid/pull/3873
 
 Documentation Changes
 ---------------------

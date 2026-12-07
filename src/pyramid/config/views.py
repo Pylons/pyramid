@@ -18,7 +18,11 @@ from pyramid.config.predicates import (
     sort_accept_offers,
 )
 from pyramid.decorator import reify
-from pyramid.exceptions import ConfigurationError, PredicateMismatch
+from pyramid.exceptions import (
+    ConfigurationError,
+    MissingStaticViewError,
+    PredicateMismatch,
+)
 from pyramid.httpexceptions import (
     HTTPForbidden,
     HTTPNotFound,
@@ -2184,7 +2188,7 @@ class StaticURLInfo:
                     result = urljoin(url, subpath)
                     return result + qs + anchor
 
-        raise ValueError('No static URL definition matching %s' % path)
+        raise MissingStaticViewError(path)
 
     def add(self, config, name, spec, **extra):
         # This feature only allows for the serving of a directory and
