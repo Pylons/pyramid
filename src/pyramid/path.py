@@ -244,6 +244,11 @@ class AssetResolver(Resolver):
         attributes and methods described in
         :class:`pyramid.interfaces.IAssetDescriptor`.
 
+        .. warning::
+
+            Never pass untrusted input as ``spec``.  It can resolve to any
+            file on the file system, exposing source code and secrets.
+
         If ``spec`` is an absolute filename
         (e.g. ``/path/to/myproject/templates/foo.pt``) or an absolute asset
         spec (e.g. ``myproject:templates.foo.pt``), an asset descriptor is

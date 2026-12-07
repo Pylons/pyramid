@@ -381,6 +381,11 @@ data.  Pyramid provides two methods for this:
 Both these methods accept a single argument of a :term:`asset specification` as
 a string and return an :class:`pyramid.interfaces.IAssetDescriptor` instance.
 
+.. warning::
+
+  Never use untrusted input as an asset specification, as can resolve to any
+  file on the file system, exposing source code and secrets.
+
 Asset descriptors provide a :meth:`pyramid.interfaces.IAssetDescriptor.stream`
 method which returns a binary file-like object.  You can use ``read()`` to
 return a bytestring of the asset contents.
