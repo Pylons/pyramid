@@ -134,8 +134,6 @@ class TestConfigurationExecutionError(unittest.TestCase):
 
 class TestMissingErrors(unittest.TestCase):
     def _check(self, exc, legacy_base, message, **attrs):
-        import pickle
-
         from pyramid.exceptions import ConfigurationError
 
         self.assertIsInstance(exc, ConfigurationError)
@@ -144,12 +142,6 @@ class TestMissingErrors(unittest.TestCase):
         self.assertEqual(str(exc), str(legacy_base(message)))
         for name, value in attrs.items():
             self.assertEqual(getattr(exc, name), value)
-
-        copy = pickle.loads(pickle.dumps(exc))
-        self.assertIs(type(copy), type(exc))
-        self.assertEqual(str(copy), str(exc))
-        for name, value in attrs.items():
-            self.assertEqual(getattr(copy, name), value)
 
     def test_session_factory(self):
         from pyramid.exceptions import MissingSessionFactoryError

@@ -115,9 +115,6 @@ class MissingRouteError(ConfigurationError, KeyError):
         self.route_name = route_name
         super().__init__(f'No such route named {route_name}')
 
-    def __reduce__(self):
-        return (self.__class__, (self.route_name,))
-
 
 class MissingStaticViewError(ConfigurationError, ValueError):
     """Raised when generating a URL for an :term:`asset specification` that
@@ -136,9 +133,6 @@ class MissingStaticViewError(ConfigurationError, ValueError):
         self.path = path
         super().__init__(f'No static URL definition matching {path}')
 
-    def __reduce__(self):
-        return (self.__class__, (self.path,))
-
 
 class MissingRendererFactoryError(ConfigurationError, ValueError):
     """Raised when a :term:`renderer` is requested whose name or file
@@ -155,9 +149,6 @@ class MissingRendererFactoryError(ConfigurationError, ValueError):
     def __init__(self, renderer_type):
         self.renderer_type = renderer_type
         super().__init__(f'No such renderer factory {renderer_type}')
-
-    def __reduce__(self):
-        return (self.__class__, (self.renderer_type,))
 
 
 class ConfigurationConflictError(ConfigurationError):
