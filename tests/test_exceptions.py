@@ -132,6 +132,53 @@ class TestConfigurationExecutionError(unittest.TestCase):
         self.assertEqual(str(exc), 'etype: evalue\n  in:\n  info')
 
 
+class TestMissingErrors(unittest.TestCase):
+    def _check(self, exc, legacy_base, message, **attrs):
+        from pyramid.exceptions import ConfigurationError
+
+        self.assertIsInstance(exc, ConfigurationError)
+        self.assertIsInstance(exc, legacy_base)
+        # str() matches the builtin exception raised before
+        self.assertEqual(str(exc), str(legacy_base(message)))
+        for name, value in attrs.items():
+            self.assertEqual(getattr(exc, name), value)
+
+    def test_session_factory(self):
+        from pyramid.exceptions import MissingSessionFactoryError
+
+        self._check(MissingSessionFactoryError('msg'), AttributeError, 'msg')
+
+    def test_route(self):
+        from pyramid.exceptions import MissingRouteError
+
+        self._check(
+            MissingRouteError('home'),
+            KeyError,
+            'No such route named home',
+            route_name='home',
+        )
+
+    def test_static_view(self):
+        from pyramid.exceptions import MissingStaticViewError
+
+        self._check(
+            MissingStaticViewError('pkg:static/x.css'),
+            ValueError,
+            'No static URL definition matching pkg:static/x.css',
+            path='pkg:static/x.css',
+        )
+
+    def test_renderer_factory(self):
+        from pyramid.exceptions import MissingRendererFactoryError
+
+        self._check(
+            MissingRendererFactoryError('.jinja2'),
+            ValueError,
+            'No such renderer factory .jinja2',
+            renderer_type='.jinja2',
+        )
+
+
 class TestCyclicDependencyError(unittest.TestCase):
     def _makeOne(self, cycles):
         from pyramid.exceptions import CyclicDependencyError

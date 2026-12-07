@@ -6,6 +6,7 @@ from zope.interface import implementer
 from zope.interface.interface import InterfaceClass
 
 from pyramid.decorator import reify
+from pyramid.exceptions import MissingSessionFactoryError
 from pyramid.i18n import LocalizerRequestMixin
 from pyramid.interfaces import (
     IRequest,
@@ -192,10 +193,18 @@ class Request(
         """Obtain the :term:`session` object associated with this
         request.  If a :term:`session factory` has not been registered
         during application configuration, a
-        :class:`pyramid.exceptions.ConfigurationError` will be raised"""
+        :class:`pyramid.exceptions.MissingSessionFactoryError` will be
+        raised.
+
+        .. versionchanged:: 2.2
+           Raise :class:`pyramid.exceptions.MissingSessionFactoryError`.
+           Earlier versions raised a plain :exc:`AttributeError`, which the
+           new exception still subclasses.
+
+        """
         factory = self.registry.queryUtility(ISessionFactory)
         if factory is None:
-            raise AttributeError(
+            raise MissingSessionFactoryError(
                 'No session factory registered '
                 '(see the Sessions chapter of the Pyramid documentation)'
             )

@@ -16,6 +16,28 @@ Features
 - Add support for Python 3.15.
   See https://github.com/Pylons/pyramid/pull/3840
 
+- Add exceptions raised at runtime when an application uses a feature it never
+  configured.  Each subclasses ``pyramid.exceptions.ConfigurationError`` and
+  also inherits the exception raised there before, so existing ``except``
+  clauses keep working:
+
+  - ``MissingSessionFactoryError`` (an ``AttributeError``) from
+    ``request.session`` and the default CSRF storage policy when no session
+    factory is registered.
+
+  - ``MissingRouteError`` (a ``KeyError``) when generating a URL for an
+    unknown route name, available as ``route_name``.
+
+  - ``MissingStaticViewError`` (a ``ValueError``) when generating a static URL
+    that no static view serves.  The requested path is available as
+    ``path``.
+
+  - ``MissingRendererFactoryError`` (a ``ValueError``) when no renderer factory
+    is registered for a renderer name or extension, available as
+    ``renderer_type``.
+
+  See https://github.com/Pylons/pyramid/issues/3627
+
 - Speed up configuration conflict resolution during ``config.commit()`` and
   ``config.make_wsgi_app()``. Actions are no longer removed from the pending
   list one at a time, which was quadratic in the number of actions and slowed

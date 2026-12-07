@@ -3882,9 +3882,15 @@ class TestStaticURLInfo(unittest.TestCase):
         verifyObject(IStaticURLInfo, self._makeOne())
 
     def test_generate_missing(self):
+        from pyramid.exceptions import MissingStaticViewError
+
         inst = self._makeOne()
         request = self._makeRequest()
-        self.assertRaises(ValueError, inst.generate, 'path', request)
+        with self.assertRaises(MissingStaticViewError) as ctx:
+            inst.generate('path', request)
+        # b/c: code catching ValueError keeps working
+        self.assertIsInstance(ctx.exception, ValueError)
+        self.assertEqual(ctx.exception.path, 'path')
 
     def test_generate_registration_miss(self):
         inst = self._makeOne()

@@ -146,7 +146,13 @@
      will represent the current user's :term:`session` object.  If a
      session factory *has not* been configured, requesting the
      ``request.session`` attribute will cause a
-     :class:`pyramid.exceptions.ConfigurationError` to be raised.
+     :class:`pyramid.exceptions.MissingSessionFactoryError` to be raised.
+     It is a subclass of both :class:`pyramid.exceptions.ConfigurationError`
+     and :exc:`AttributeError`.
+
+     .. versionchanged:: 2.2
+        Raise :class:`pyramid.exceptions.MissingSessionFactoryError`.
+        Earlier versions raised a plain :exc:`AttributeError`.
 
    .. attribute:: matchdict
 

@@ -25,7 +25,8 @@ class LegacySessionCSRFStoragePolicy:
     ``ISession.new_csrf_token`` and ``ISession.get_csrf_token``.
 
     Note that using this CSRF implementation requires that
-    a :term:`session factory` is configured.
+    a :term:`session factory` is configured.  Without one, its methods raise
+    :exc:`pyramid.exceptions.MissingSessionFactoryError`.
 
     .. versionadded:: 1.9
 
@@ -54,7 +55,8 @@ class SessionCSRFStoragePolicy:
     """A CSRF storage policy that persists the CSRF token in the session.
 
     Note that using this CSRF implementation requires that
-    a :term:`session factory` is configured.
+    a :term:`session factory` is configured.  Without one, its methods raise
+    :exc:`pyramid.exceptions.MissingSessionFactoryError`.
 
     ``key``
 
