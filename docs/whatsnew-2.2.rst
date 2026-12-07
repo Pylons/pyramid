@@ -29,6 +29,20 @@ Minor Feature Additions
   Thanks to Russell Ballestrini for the original patch.
   See https://github.com/Pylons/pyramid/pull/3850
 
+- Add exceptions raised at runtime when an application uses a feature it never configured.
+  Each subclasses :class:`pyramid.exceptions.ConfigurationError` and also inherits the exception raised there before, so existing ``except`` clauses keep working:
+
+  - :class:`pyramid.exceptions.MissingSessionFactoryError` (an :exc:`AttributeError`) from :attr:`pyramid.request.Request.session` and the default CSRF storage policy when no session factory is registered.
+
+  - :class:`pyramid.exceptions.MissingRouteError` (a :exc:`KeyError`) when generating a URL for an unknown route name, available as ``route_name``.
+
+  - :class:`pyramid.exceptions.MissingStaticViewError` (a :exc:`ValueError`) when generating a static URL that no static view serves.
+    The requested path is available as ``path``.
+
+  - :class:`pyramid.exceptions.MissingRendererFactoryError` (a :exc:`ValueError`) when no renderer factory is registered for a renderer name or extension, available as ``renderer_type``.
+
+  See https://github.com/Pylons/pyramid/issues/3627
+
 - The ``pserve``, ``prequest``, ``proutes``, ``pshell``, ``ptweens`` and ``pviews`` scripts now print an error message and exit with status ``1``, instead of printing a traceback, when the config file does not exist or the config URI cannot be loaded by ``plaster``.
   See https://github.com/Pylons/pyramid/pull/3766
 
