@@ -87,11 +87,15 @@ class static_view:
         # package-relative path as root_dir
         # (e.g. ``anotherpackage:foo/static``).
         self.resolver = AssetResolver(package_name or caller_package())
-        # Normalize root dir to have trailing slash, except for root package.
-        if root_dir.endswith(':'):
-            self.root_dir = root_dir
-        else:
-            self.root_dir = root_dir.rstrip('/') + '/'
+        # Anchor a package-relative root_dir to its package so that a ``:``
+        # in a requested path can never be parsed as a package separator.
+        if not os.path.isabs(root_dir) and ':' not in root_dir:
+            root_dir = self.resolver.resolve(root_dir).origspec()
+        # Normalize root dir to have a trailing separator so a path can be
+        # appended directly.
+        if not root_dir.endswith((':', '/', os.sep)):
+            root_dir += '/'
+        self.root_dir = root_dir
 
         self.use_subpath = use_subpath
         self.cache_max_age = cache_max_age
@@ -141,7 +145,8 @@ class static_view:
         if asset.isdir():
             if not request.path_url.endswith('/'):
                 raise self.add_slash_redirect(request)
-            return spec + '/' + self.index
+            # root_dir already ends with a separator when path is empty
+            return spec + ('/' if path else '') + self.index
         return spec
 
     def find_resource_path(self, name):
@@ -251,6 +256,9 @@ def _contains_invalid_element_char(item):
     for invalid_element_char in _invalid_element_chars:
         if invalid_element_char in item:
             return True
+    # A drive (e.g. ``C:`` on Windows) would make the joined path absolute.
+    if os.path.splitdrive(item)[0]:  # pragma: no cover (windows only)
+        return True
 
 
 _has_insecure_pathelement = {'..', '.', ''}.intersection
