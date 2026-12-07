@@ -45,11 +45,15 @@ class Test_static_view_use_subpath_False(unittest.TestCase):
 
     def test_ctor_defaultargs(self):
         inst = self._makeOne('package:resource_name')
-        self.assertEqual(inst.root_dir, 'package:resource_name')
+        self.assertEqual(inst.root_dir, 'package:resource_name/')
         self.assertEqual(inst.cache_max_age, 3600)
         self.assertEqual(inst.index, 'index.html')
         self.assertEqual(inst.reload, False)
         self.assertEqual(inst.content_encodings, {})
+
+    def test_ctor_rootdir_root_package(self):
+        inst = self._makeOne('package:')
+        self.assertEqual(inst.root_dir, 'package:')
 
     def test_call_adds_slash_path_info_empty(self):
         inst = self._makeOne('tests:fixtures/static')
@@ -254,6 +258,13 @@ class Test_static_view_use_subpath_False(unittest.TestCase):
         self.assertEqual(response.content_encoding, None)
         response.app_iter.close()
 
+    def test_resource_trailing_slash(self):
+        inst = self._makeOne('tests:fixtures/static/')
+        request = self._makeRequest({'PATH_INFO': '/index.html'})
+        context = DummyContext()
+        response = inst(context, request)
+        self.assertTrue(b'<html>static</html>' in response.body)
+
 
 class Test_static_view_use_subpath_True(unittest.TestCase):
     def setUp(self):
@@ -291,7 +302,7 @@ class Test_static_view_use_subpath_True(unittest.TestCase):
 
     def test_ctor_defaultargs(self):
         inst = self._makeOne('package:resource_name')
-        self.assertEqual(inst.root_dir, 'package:resource_name')
+        self.assertEqual(inst.root_dir, 'package:resource_name/')
         self.assertEqual(inst.cache_max_age, 3600)
         self.assertEqual(inst.index, 'index.html')
         self.assertEqual(inst.reload, False)

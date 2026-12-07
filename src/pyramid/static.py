@@ -3,7 +3,6 @@ import json
 import mimetypes
 import os
 from os.path import exists, getmtime, getsize
-import posixpath
 
 from pyramid.httpexceptions import HTTPMovedPermanently, HTTPNotFound
 from pyramid.path import AssetResolver, caller_package
@@ -88,7 +87,11 @@ class static_view:
         # package-relative path as root_dir
         # (e.g. ``anotherpackage:foo/static``).
         self.resolver = AssetResolver(package_name or caller_package())
-        self.root_dir = root_dir
+        # Normalize root dir to have trailing slash, except for root package.
+        if root_dir.endswith(':'):
+            self.root_dir = root_dir
+        else:
+            self.root_dir = root_dir.rstrip('/') + '/'
 
         self.use_subpath = use_subpath
         self.cache_max_age = cache_max_age
@@ -132,15 +135,14 @@ class static_view:
         if path is None:
             raise HTTPNotFound('Out of bounds: %s' % request.url)
 
-        # normalize asset spec or fs path into resource_path
-        resource_path = posixpath.join(self.root_dir, path)
-        asset = self.resolver.resolve(resource_path)
+        # normalize asset spec
+        spec = self.root_dir + path
+        asset = self.resolver.resolve(spec)
         if asset.isdir():
             if not request.path_url.endswith('/'):
                 raise self.add_slash_redirect(request)
-            resource_path = posixpath.join(resource_path, self.index)
-            return resource_path
-        return resource_path
+            return spec + '/' + self.index
+        return spec
 
     def find_resource_path(self, name):
         """
