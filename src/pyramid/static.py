@@ -3,7 +3,6 @@ import json
 import mimetypes
 import os
 from os.path import exists, getmtime, getsize
-import posixpath
 
 from pyramid.httpexceptions import HTTPMovedPermanently, HTTPNotFound
 from pyramid.path import AssetResolver, caller_package
@@ -88,6 +87,14 @@ class static_view:
         # package-relative path as root_dir
         # (e.g. ``anotherpackage:foo/static``).
         self.resolver = AssetResolver(package_name or caller_package())
+        # Anchor a package-relative root_dir to its package so that a ``:``
+        # in a requested path can never be parsed as a package separator.
+        if not os.path.isabs(root_dir) and ':' not in root_dir:
+            root_dir = self.resolver.resolve(root_dir).origspec()
+        # Normalize root dir to have a trailing separator so a path can be
+        # appended directly.
+        if not root_dir.endswith((':', '/', os.sep)):
+            root_dir += '/'
         self.root_dir = root_dir
 
         self.use_subpath = use_subpath
@@ -132,15 +139,15 @@ class static_view:
         if path is None:
             raise HTTPNotFound('Out of bounds: %s' % request.url)
 
-        # normalize asset spec or fs path into resource_path
-        resource_path = posixpath.join(self.root_dir, path)
-        asset = self.resolver.resolve(resource_path)
+        # normalize asset spec
+        spec = self.root_dir + path
+        asset = self.resolver.resolve(spec)
         if asset.isdir():
             if not request.path_url.endswith('/'):
                 raise self.add_slash_redirect(request)
-            resource_path = posixpath.join(resource_path, self.index)
-            return resource_path
-        return resource_path
+            # root_dir already ends with a separator when path is empty
+            return spec + ('/' if path else '') + self.index
+        return spec
 
     def find_resource_path(self, name):
         """
@@ -249,6 +256,9 @@ def _contains_invalid_element_char(item):
     for invalid_element_char in _invalid_element_chars:
         if invalid_element_char in item:
             return True
+    # A drive (e.g. ``C:`` on Windows) would make the joined path absolute.
+    if os.path.splitdrive(item)[0]:  # pragma: no cover (windows only)
+        return True
 
 
 _has_insecure_pathelement = {'..', '.', ''}.intersection
