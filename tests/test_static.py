@@ -90,6 +90,19 @@ class Test_static_view_use_subpath_False(unittest.TestCase):
 
         self.assertRaises(HTTPNotFound, inst, context, request)
 
+    def test_oob_root_dir(self):
+        # Regression test for bug where static view on package root treats all
+        # paths as absolute.
+        # https://github.com/Pylons/pyramid/issues/3875
+        inst = self._makeOne('tests:')
+        request = self._makeRequest(
+            {'PATH_INFO': '/fixtures/static/index.html'}
+        )
+        context = DummyContext()
+        response = inst(context, request)
+        self.assertEqual(response.status, '200 OK')
+        self.assertTrue(b'<html>static</html>' in response.body)
+
     def test_oob_dotdotslash_encoded(self):
         inst = self._makeOne('tests:fixtures/static')
         request = self._makeRequest(
