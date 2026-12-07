@@ -746,6 +746,7 @@ class Configurator(
         registered via :meth:`pyramid.config.Configurator.override_asset` will
         change how this method resolves assets, which is described in detail in
         :ref:`assets_chapter`.
+
         """
         return self.asset_resolver.resolve(spec)
 
