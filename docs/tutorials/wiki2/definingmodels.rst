@@ -95,7 +95,7 @@ Create a new file ``tutorial/models/user.py`` with the following contents:
 
 This is a very basic model for a user who can authenticate with our wiki.
 
-We discussed briefly in the previous chapter that our models will inherit from an SQLAlchemy :func:`sqlalchemy.orm.DeclarativeBase`.
+We discussed briefly in the previous chapter that our models will inherit from an SQLAlchemy :class:`sqlalchemy.orm.DeclarativeBase`.
 This will attach the model to our schema.
 
 As you can see, our ``User`` class has a class-level attribute ``__tablename__`` which equals the string ``users``.

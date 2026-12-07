@@ -1,62 +1,66 @@
-[build-system]
-requires = ["setuptools >= 77"]  # SPDX license expressions
-build-backend = "setuptools.build_meta"
-
-[tool.setuptools.packages.find]
-where = ["src"]
-
 [project]
 name = "pyramid"
 version = "2.2a1"
 description = "The Pyramid Web Framework, a Pylons project"
 
-authors = [
-  {name = "Chris McDonough, Agendaless Consulting", email = "pylons-discuss@googlegroups.com"},
-]
 license = "LicenseRef-Repoze-BSD-derived"
 license-files = ["LICENSE.txt"]
+authors = [
+  { name = "Chris McDonough, Agendaless Consulting", email = "pylons-discuss@googlegroups.com" },
+]
+maintainers = [
+  { name = "Michael Merickel", email = "pylons-discuss@googlegroups.com" },
+  { name = "Theron Luhn", email = "pylons-discuss@googlegroups.com" },
+]
 
-readme = {file = "README.rst", content-type = "text/x-rst"}
+readme = { file = "README.rst", content-type = "text/x-rst" }
 
 requires-python = ">=3.11"
 dependencies = [
-    "hupper >= 1.5",  # ignore_files support
-    "plaster",
-    "plaster_pastedeploy",
-    "translationstring >= 0.4",  # py3 compat
-    "venusian >= 1.0",  # ``ignore``
-    "webob >= 1.8.3",  # Accept.parse_offer
-    "zope.deprecation >= 3.5.0",  # py3 compat
-    "zope.interface >= 3.8.0",  # has zope.interface.registry
+  "hupper >= 1.5",  # ignore_files support
+  "plaster",
+  "plaster_pastedeploy",
+  "translationstring >= 0.4",  # py3 compat
+  "venusian >= 1.0",  # ``ignore``
+  "webob >= 1.8.3",  # Accept.parse_offer
+  "zope.deprecation >= 3.5.0",  # py3 compat
+  "zope.interface >= 3.8.0",  # has zope.interface.registry
 ]
 
-keywords = ["web", "wsgi", "pylons", "pyramid"]
+keywords = ["pylons", "pyramid", "web", "wsgi"]
 classifiers = [
-    "Development Status :: 6 - Mature",
-    "Framework :: Pyramid",
-    "Intended Audience :: Developers",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
-    "Operating System :: OS Independent",
-    "Topic :: Internet :: WWW/HTTP",
-    "Topic :: Internet :: WWW/HTTP :: WSGI",
+  "Development Status :: 6 - Mature",
+  "Framework :: Pyramid",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: PyPy",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Internet :: WWW/HTTP :: WSGI",
 ]
+
+[project.urls]
+Changelog = "https://docs.pylonsproject.org/projects/pyramid/en/2.2-branch/whatsnew-2.2.html"
+Documentation = "https://docs.pylonsproject.org/projects/pyramid/en/2.2-branch/"
+Homepage = "https://trypyramid.com"
+Issues = "https://github.com/Pylons/pyramid/issues"
+Repository = "https://github.com/Pylons/pyramid"
 
 [project.scripts]
+pdistreport = "pyramid.scripts.pdistreport:main"
+prequest = "pyramid.scripts.prequest:main"
+proutes = "pyramid.scripts.proutes:main"
 pserve = "pyramid.scripts.pserve:main"
 pshell = "pyramid.scripts.pshell:main"
-proutes = "pyramid.scripts.proutes:main"
-pviews = "pyramid.scripts.pviews:main"
 ptweens = "pyramid.scripts.ptweens:main"
-prequest = "pyramid.scripts.prequest:main"
-pdistreport = "pyramid.scripts.pdistreport:main"
+pviews = "pyramid.scripts.pviews:main"
 
 [project.entry-points."paste.server_runner"]
 wsgiref = "pyramid.scripts.pserve:wsgiref_server_runner"
@@ -65,43 +69,40 @@ cherrypy = "pyramid.scripts.pserve:cherrypy_server_runner"
 [project.entry-points."pyramid.pshell_runner"]
 python = "pyramid.scripts.pshell:python_shell_runner"
 
-[project.urls]
-Homepage = "https://trypyramid.com"
-Repository = "https://github.com/Pylons/pyramid"
-Issues = "https://github.com/Pylons/pyramid/issues"
-Documentation = "https://docs.pylonsproject.org/projects/pyramid/en/2.2-branch/"
-Changelog = "https://docs.pylonsproject.org/projects/pyramid/en/2.2-branch/whatsnew-2.2.html"
-
 [dependency-groups]
 docs = [
-    "sphinx >= 8",
-    "docutils",
-    "pylons-sphinx-themes >= 1.0.8",  # Ethical Ads
-    "pylons_sphinx_latesturl",
-    "repoze.sphinx.autointerface",
-    "sphinx-copybutton",
-    "sphinxcontrib-autoprogram",
-]
-testing = [
-    "webtest >= 1.3.1",  # py3 compat
-    "zope.component >= 4.0",  # py3 compat
-    "coverage",
-    "pytest >= 5.4.2",  # unittest.TestCase funkyness, see commit 77c1505ab
-    "pytest-cov",
+  "docutils",
+  "pylons_sphinx_latesturl",
+  "pylons-sphinx-themes >= 1.0.8",  # Ethical Ads
+  "repoze.sphinx.autointerface",
+  "sphinx-copybutton",
+  "sphinx >= 8",
+  "sphinxcontrib-autoprogram",
 ]
 lint = [
-    "flake8 ~= 7.5",
-    "black ~= 26.10.0",
-    "isort ~= 9.0",
-    "build",
-    "check-manifest",
-    "twine",
+  "black ~= 26.10.0",
+  "build",
+  "check-manifest",
+  "flake8 ~= 7.5",
+  "isort ~= 9.0",
+  "twine",
 ]
+testing = [
+  "coverage",
+  "pytest-cov",
+  "pytest >= 5.4.2",  # unittest.TestCase funkyness, see commit 77c1505ab
+  "webtest >= 1.3.1",  # py3 compat
+  "zope.component >= 4.0",  # py3 compat
+]
+
+[build-system]
+requires = ["setuptools >= 77"]  # SPDX license expressions
+build-backend = "setuptools.build_meta"
 
 [tool.black]
 line-length = 79
 skip-string-normalization = true
-target-version = ['py311', 'py312', 'py313', 'py314', 'py315']
+target-version = ["py311", "py312", "py313", "py314", "py315"]
 exclude = '''
 /(
     \.git
@@ -114,6 +115,35 @@ exclude = '''
   | docs
 )/
 '''
+
+[tool.check-manifest]
+ignore = [
+  ".gitignore",
+  ".gitattributes",
+  "PKG-INFO",
+  "*.egg-info",
+  "*.egg-info/*",
+  "setup.cfg",
+]
+ignore-default-rules = true
+ignore-bad-ideas = "tests/pkgs/localeapp/**/*.mo"
+
+[tool.coverage.run]
+source = [
+  "pyramid",
+  "tests",
+]
+
+[tool.coverage.paths]
+source = [
+  "src/pyramid",
+  "*/src/pyramid",
+  "*/site-packages/pyramid",
+]
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
 
 # This next section only exists for people that have their editors
 # automatically call isort.
@@ -132,45 +162,19 @@ sections = "FUTURE,THIRDPARTY,FIRSTPARTY,LOCALFOLDER"
 default_section = "THIRDPARTY"
 known_first_party = "pyramid"
 
-[tool.coverage.run]
-source = [
-    "pyramid",
-    "tests",
-]
-
-[tool.coverage.paths]
-source = [
-    "src/pyramid",
-    "*/src/pyramid",
-    "*/site-packages/pyramid",
-]
-
-[tool.coverage.report]
-show_missing = true
-precision = 2
-
 [tool.pytest.ini_options]
+filterwarnings = [
+  # show every warning
+  "always",
+  # but fail on deprecations triggered by pyramid itself or by tests using
+  # deprecated APIs without asserting the warning
+  'error::DeprecationWarning:pyramid\b',
+  'error::DeprecationWarning:tests\b',
+]
 minversion = "6.0"
 testpaths = [
-    "tests",
-]
-filterwarnings = [
-    # show every warning
-    "always",
-    # but fail on deprecations triggered by pyramid itself or by tests using
-    # deprecated APIs without asserting the warning
-    'error::DeprecationWarning:pyramid\b',
-    'error::DeprecationWarning:tests\b',
+  "tests",
 ]
 
-[tool.check-manifest]
-ignore = [
-    ".gitignore",
-    ".gitattributes",
-    "PKG-INFO",
-    "*.egg-info",
-    "*.egg-info/*",
-    "setup.cfg",
-]
-ignore-default-rules = true
-ignore-bad-ideas = "tests/pkgs/localeapp/**/*.mo"
+[tool.setuptools.packages.find]
+where = ["src"]

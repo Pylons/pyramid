@@ -28,7 +28,7 @@ and purpose: we have a number of audiences to serve, and we believe that
 TIMTOWTDI at the web framework level actually *prevents* a much more insidious
 and harmful set of duplication at higher levels in the Python web community.
 
-:app:`Pyramid` began its life as :mod:`repoze.bfg`, written by a team of people
+:app:`Pyramid` began its life as `repoze.bfg <https://pypi.org/project/repoze.bfg/>`__, written by a team of people
 with many years of prior :term:`Zope` experience.  The idea of
 :term:`traversal` and the way :term:`view lookup` works was stolen entirely
 from Zope.  The authorization subsystem provided by :app:`Pyramid` is a
@@ -43,10 +43,10 @@ becoming hampered by consequences of its early design mistakes. Zope's lack of
 documentation was also difficult to work around. It was hard to hire smart
 people to work on Zope applications because there was no comprehensive
 documentation set which explained "it all" in one consumable place, and it was
-too large and self-inconsistent to document properly. Before :mod:`repoze.bfg`
+too large and self-inconsistent to document properly. Before ``repoze.bfg``
 went under development, its authors obviously looked around for other
 frameworks that fit the bill. But no non-Zope framework did. So we embarked on
-building :mod:`repoze.bfg`.
+building ``repoze.bfg``.
 
 As the result of our research, however, it became apparent that, despite the
 fact that no *one* framework had all the features we required, lots of existing
@@ -230,7 +230,7 @@ registry API.
 
 :app:`Pyramid` framework developers were so concerned about conceptual load
 issues of the ZCA registry API that a `replacement registry implementation
-<https://github.com/repoze/repoze.component>`_ named :mod:`repoze.component`
+<https://github.com/repoze/repoze.component>`_ named `repoze.component <https://pypi.org/project/repoze.component/>`__
 was actually developed.  Though this package has a registry implementation
 which is fully functional and well-tested, and its API is much nicer than the
 ZCA registry API, work on it was largely abandoned, and it is not used in
@@ -240,7 +240,7 @@ because it ultimately proved a better fit.
 .. note::
 
    We continued using ZCA registry rather than disusing it in favor of using
-   the registry implementation in :mod:`repoze.component` largely because the
+   the registry implementation in ``repoze.component`` largely because the
    ZCA concept of interfaces provides for use of an interface hierarchy, which
    is useful in a lot of scenarios (such as context type inheritance).  Coming
    up with a marker type that was something like an interface that allowed for
@@ -636,7 +636,7 @@ Pyramid "Cheats" to Obtain Speed
 Complaints have been lodged by other web framework authors at various times
 that :app:`Pyramid` "cheats" to gain performance.  One claimed cheating
 mechanism is our use (transitively) of the C extensions provided by
-:mod:`zope.interface` to do fast lookups.  Another claimed cheating mechanism
+`zope.interface <https://pypi.org/project/zope.interface/>`__ to do fast lookups.  Another claimed cheating mechanism
 is the religious avoidance of extraneous function calls.
 
 If there's such a thing as cheating to get better performance, we want to cheat
@@ -1669,8 +1669,8 @@ What *part* of Zope do you hate?  "Zope" is a brand, not a technology.
 
 If it's Zope2-the-web-framework, Pyramid is not that.  The primary designers
 and developers of Pyramid, if anyone, should know.  We wrote Pyramid's
-predecessor (:mod:`repoze.bfg`), in part, because *we* knew that Zope 2 had
-usability issues and limitations.  :mod:`repoze.bfg` (and now :app:`Pyramid`)
+predecessor (`repoze.bfg <https://pypi.org/project/repoze.bfg/>`__), in part, because *we* knew that Zope 2 had
+usability issues and limitations.  ``repoze.bfg`` (and now :app:`Pyramid`)
 was written to address these issues.
 
 If it's Zope3-the-web-framework, Pyramid is *definitely* not that.  Making

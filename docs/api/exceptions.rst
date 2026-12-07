@@ -17,4 +17,6 @@
 
   .. autoexception:: ConfigurationError
 
+  .. autoexception:: ConfigurationConflictError
+
   .. autoexception:: URLDecodeError

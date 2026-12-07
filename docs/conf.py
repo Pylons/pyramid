@@ -63,6 +63,7 @@ intersphinx_mapping = {
     'cookbook': ('https://docs.pylonsproject.org/projects/pyramid_cookbook/en/latest/', None),
     'deform': ('https://docs.pylonsproject.org/projects/deform/en/latest/', None),
     'jinja2': ('https://docs.pylonsproject.org/projects/pyramid_jinja2/en/latest/', None),
+    'persistent': ('https://persistent.readthedocs.io/en/latest/', None),
     'pylonswebframework': ('https://docs.pylonsproject.org/projects/pylons-webframework/en/latest/', None),
     'python': ('https://docs.python.org/3/', None),
     'pytest': ('https://docs.pytest.org/en/latest/', None),
@@ -74,6 +75,9 @@ intersphinx_mapping = {
     'venusian': ('https://docs.pylonsproject.org/projects/venusian/en/latest/', None),
     'webtest': ('https://docs.pylonsproject.org/projects/webtest/en/latest/', None),
     'webob': ('https://docs.pylonsproject.org/projects/webob/en/latest/', None),
+    'babel': ('https://babel.readthedocs.io/en/latest/', None),
+    'zopecomponent': ('https://zopecomponent.readthedocs.io/en/latest/', None),
+    'zopeinterface': ('https://zopeinterface.readthedocs.io/en/latest/', None),
     'zcml': (
     'https://docs.pylonsproject.org/projects/pyramid_zcml/en/latest/', None),
 }
@@ -111,6 +115,16 @@ today_fmt = '%B %d, %Y'
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 exclude_patterns = ['_themes/README.rst', ]
+
+# References that cannot resolve, ignored when building in nitpicky mode (-n).
+nitpick_ignore = [
+    # Base interface of IExceptionResponse; marked "not an API" in the source.
+    ('py:class', 'pyramid.interfaces.IException'),
+    # Temporary: wrong roles in docstrings inherited from WebOb's Request and
+    # Response.  Remove once a WebOb release with the fix is required.
+    ('py:meth', 'json.dumps'),
+    ('py:meth', 'webob.request.Request.host'),
+]
 
 # If true, the current module name will be prepended to all description
 # unit titles (such as .. function::).
@@ -385,7 +399,27 @@ def app_role(role, rawtext, text, lineno, inliner, options={}, content=[]):
     return [nodes.inline(rawtext, utils.unescape(text), **options)], []
 
 
+def exclude_latex_only_docs(app):
+    """latexindex duplicates the index toctrees for the PDF build, and
+    authorintro is only reachable from it. Excluding them from other builders
+    avoids Sphinx reporting every page as referenced in multiple toctrees."""
+    if app.builder.format != 'latex':
+        app.config.exclude_patterns.extend(['latexindex.rst', 'authorintro.rst'])
+
+
+def ignore_missing_references(app, domain, node):
+    """Pages with an ``:ignore-missing-references:`` field at the top don't
+    warn about references that no longer resolve, such as removed APIs in
+    old release notes.  Those references still render as unlinked code."""
+    metadata = app.env.metadata.get(node.get('refdoc'), {})
+    if 'ignore-missing-references' in metadata:
+        return True
+    return None
+
+
 def setup(app):
+    app.connect('builder-inited', exclude_latex_only_docs)
+    app.connect('warn-missing-reference', ignore_missing_references)
     app.add_role('app', app_role)
     app.add_directive('frontmatter', FrontMatter)
     app.add_directive('mainmatter', MainMatter)

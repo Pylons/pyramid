@@ -15,6 +15,8 @@
 
   .. autoexception:: HTTPException
 
+  .. autoexception:: HTTPSuccessful
+
   .. autoexception:: HTTPOk
 
   .. autoexception:: HTTPRedirection
@@ -88,6 +90,8 @@
   .. autoexception:: HTTPRequestRangeNotSatisfiable
 
   .. autoexception:: HTTPExpectationFailed
+
+  .. autoexception:: HTTPImATeapot
 
   .. autoexception:: HTTPUnprocessableEntity
 

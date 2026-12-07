@@ -23,3 +23,5 @@
 
   .. autofunction:: traversal_path(path)
 
+  .. autofunction:: traversal_path_info
+

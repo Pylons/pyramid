@@ -119,7 +119,7 @@ class TestingConfiguratorMixin:
         expected event notifications.  This method is useful when
         testing code that wants to call
         :meth:`pyramid.registry.Registry.notify`,
-        or :func:`zope.component.event.dispatch`.
+        or ``zope.component.event.dispatch``.
 
         The default value of ``event_iface`` (``None``) implies a
         subscriber registered for *any* kind of event.

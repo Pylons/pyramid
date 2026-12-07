@@ -270,7 +270,7 @@ points at a view callable for which you'd like to generate a response. The
 exception will be passed as the ``context`` argument to any
 :term:`view predicate` registered with the view, as well as to the view itself.
 For convenience a new decorator exists,
-:class:`pyramid.views.exception_view_config`, which may be used to easily
+:class:`pyramid.view.exception_view_config`, which may be used to easily
 register exception views.
 
 For example, given the following exception class in a module named

@@ -400,6 +400,7 @@ class RequestLocalCache:
 
     """
 
+    #: Sentinel returned when no value is cached for a request.
     NO_VALUE = Sentinel('NO_VALUE')
 
     def __init__(self, creator=None):

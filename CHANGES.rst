@@ -26,6 +26,11 @@ Features
 Bug Fixes
 ---------
 
+- Remove the non-existent ``debug`` option from the
+  ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
+  ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
+  raised ``TypeError``. See https://github.com/Pylons/pyramid/issues/3681
+
 - The deprecated ACL-related aliases in ``pyramid.security`` (``Everyone``,
   ``Authenticated``, ``Allow``, ``Deny``, ``ALL_PERMISSIONS``, ``DENY_ALL``,
   ``AllPermissionsList``, ``ACLAllowed`` and ``ACLDenied``) are now the same
@@ -169,3 +174,14 @@ Documentation Changes
 
 - Improve rendering of API Documentation by removing the prefixes to APIs in the sidebar.
   See https://github.com/Pylons/pyramid/pull/3834
+
+- Set ``requires-python = ">=3.11"`` in the ``pyproject.toml`` of the wiki and wiki2 tutorial projects, to match Pyramid and ``pyramid-cookiecutter-starter``.
+  They previously still allowed Python 3.8.
+
+- Fix broken cross-references throughout the narrative docs and API docstrings, which rendered as unlinked text.
+  Add missing API documentation for ``Configurator.add_cache_buster``, ``Configurator.set_response_factory``, ``Configurator.package_name``, ``Configurator.root_package``, ``pyramid.exceptions.ConfigurationConflictError``, ``pyramid.httpexceptions.HTTPSuccessful``, ``pyramid.httpexceptions.HTTPImATeapot``, ``pyramid.authorization.Allow``, ``pyramid.authorization.Deny``, ``pyramid.i18n.TranslationString``, ``pyramid.interfaces.IRequest``, ``pyramid.interfaces.IExecutionPolicy``, ``pyramid.traversal.traversal_path_info``, ``pyramid.testing.DummySecurityPolicy`` and ``pyramid.request.RequestLocalCache.NO_VALUE``.
+  The old "What's New" documents and the change history refer to APIs that no longer exist, so they opt out of reference checks with an ``:ignore-missing-references:`` field instead of being rewritten.
+  See https://github.com/Pylons/pyramid/pull/3870, https://github.com/Pylons/pyramid/pull/3871 and https://github.com/Pylons/pyramid/pull/3872
+
+- Build the docs with Sphinx's nitpicky mode in the ``docs`` and ``pdf`` tox environments, so new broken references fail the build.
+  See https://github.com/Pylons/pyramid/pull/3872

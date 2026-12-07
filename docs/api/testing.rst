@@ -22,5 +22,8 @@
   .. autoclass:: DummyTemplateRenderer
      :members:
 
+  .. autoclass:: DummySecurityPolicy
+     :members:
+
 
 

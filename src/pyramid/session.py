@@ -58,7 +58,7 @@ class PickleSerializer:
     This was the default serializer used by Pyramid, but has been deprecated.
 
     ``protocol`` may be specified to control the version of pickle used.
-    Defaults to :attr:`pickle.HIGHEST_PROTOCOL`.
+    Defaults to :data:`pickle.HIGHEST_PROTOCOL`.
     """
 
     def __init__(self, protocol=pickle.HIGHEST_PROTOCOL):

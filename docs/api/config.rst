@@ -24,6 +24,7 @@
 
     .. automethod:: add_route
     .. automethod:: add_static_view(name, path, cache_max_age=3600, permission=NO_PERMISSION_REQUIRED)
+    .. automethod:: add_cache_buster
     .. automethod:: add_view
     .. automethod:: add_notfound_view
     .. automethod:: add_forbidden_view
@@ -77,6 +78,7 @@
      .. automethod:: add_view_deriver
      .. automethod:: set_execution_policy
      .. automethod:: set_request_factory
+     .. automethod:: set_response_factory
      .. automethod:: set_root_factory
      .. automethod:: set_session_factory
      .. automethod:: set_view_mapper
@@ -124,10 +126,26 @@
 
         .. versionadded:: 1.3
 
+     .. attribute:: package_name
+
+        The dotted name of the Python :term:`package` this configurator was
+        created for, from its ``package`` argument or the package of its
+        caller.  It is used as a basis to resolve relative paths and asset
+        specifications passed to configuration methods.
+
      .. attribute:: registry
 
         The :term:`application registry` which holds the configuration
         associated with this configurator.
+
+     .. attribute:: root_package
+
+        The package in which the root configurator was created.  It is
+        propagated unchanged to configurators created by
+        :meth:`pyramid.config.Configurator.include`, so add-ons can resolve
+        assets relative to the application's package.
+
+        .. versionadded:: 1.6
 
 .. attribute:: global_registries
 

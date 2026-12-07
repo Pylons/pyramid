@@ -34,8 +34,8 @@ when you use our cookiecutter include a basic configuration for the Python
 :mod:`logging` package.
 These ``.ini`` file sections are passed to the `logging module's config file configuration engine <https://docs.python.org/3/howto/logging.html#configuring-logging>`_.
 
-PasteDeploy ``.ini`` files use the Python standard library :mod:`ConfigParser
-format <ConfigParser>`. This is the same format used as the Python
+PasteDeploy ``.ini`` files use the Python standard library :mod:`configparser
+format <configparser>`. This is the same format used as the Python
 :ref:`logging module's Configuration file format <logging-config-fileformat>`.
 The application-related and logging-related sections in the configuration file can coexist peacefully.
 The logging-related sections in the file configure logging when you run ``pserve``.

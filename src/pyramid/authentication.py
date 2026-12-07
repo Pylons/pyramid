@@ -180,19 +180,19 @@ class CallbackAuthenticationPolicy:
 @implementer(IAuthenticationPolicy)
 class RepozeWho1AuthenticationPolicy(CallbackAuthenticationPolicy):
     """A :app:`Pyramid` :term:`authentication policy` which
-    obtains data from the :mod:`repoze.who` 1.X WSGI 'API' (the
+    obtains data from the ``repoze.who`` 1.X WSGI 'API' (the
     ``repoze.who.identity`` key in the WSGI environment).
 
     Constructor Arguments
 
     ``identifier_name``
 
-       Default: ``auth_tkt``.  The :mod:`repoze.who` plugin name that
+       Default: ``auth_tkt``.  The ``repoze.who`` plugin name that
        performs remember/forget.  Optional.
 
     ``callback``
 
-        Default: ``None``.  A callback passed the :mod:`repoze.who` identity
+        Default: ``None``.  A callback passed the ``repoze.who`` identity
         and the :term:`request`, expected to return ``None`` if the user
         represented by the identity doesn't exist or a sequence of principal
         identifiers (possibly empty) representing groups if the user does
@@ -347,7 +347,7 @@ class RepozeWho1AuthenticationPolicy(CallbackAuthenticationPolicy):
     def remember(self, request, userid, **kw):
         """Store the ``userid`` as ``repoze.who.userid``.
 
-        The identity to authenticated to :mod:`repoze.who`
+        The identity to authenticated to ``repoze.who``
         will contain the given userid as ``userid``, and
         provide all keyword arguments as additional identity
         keys. Useful keys could be ``max_age`` or ``userdata``.
@@ -946,13 +946,6 @@ class AuthTktCookieHelper:
        be required to re-login.
 
        Optional.
-
-    ``debug``
-
-        Default: ``False``.  If ``debug`` is ``True``, log messages to the
-        Pyramid debug logger about the results of various authentication
-        steps.  The output from debugging is useful for reporting to maillist
-        or IRC channels when asking for support. Optional.
 
     ``samesite``
 
