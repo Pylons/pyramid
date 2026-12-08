@@ -4,6 +4,11 @@ unreleased
 Bug Fixes
 ---------
 
+- Remove the non-existent ``debug`` option from the
+  ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
+  ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
+  raised ``TypeError``. See https://github.com/Pylons/pyramid/issues/3681
+
 - Avoid ``inspect.getfullargspec`` when checking view and subscriber
   callables so Python 3.14's deferred annotation evaluation does not resolve
   annotations that Pyramid does not use. See
