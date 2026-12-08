@@ -13,6 +13,7 @@ from pyramid.traversal import (
     ResourceURL,
     quote_path_segment,
 )
+from pyramid.urldispatch import star_at_end
 from pyramid.util import bytes_
 
 QUERY_SAFE = "/?:@!$&'()*+,;="  # RFC 3986
@@ -59,16 +60,23 @@ def parse_url_overrides(request, kw):
 def _route_remainder_follows_slash(reg, route_name):
     """Return ``True`` if the route named ``route_name`` has a trailing
     ``*stararg`` whose pattern prefix already ends with a slash (e.g.
-    ``/foo/*traverse`` as opposed to ``/foo*traverse``)."""
+    ``/foo/*traverse`` as opposed to ``/foo*traverse``).
+
+    The stararg is detected with the same regex that
+    ``pyramid.urldispatch._compile_route`` uses to find it, so that the two
+    cannot disagree about what counts as a stararg.
+    """
     mapper = reg.queryUtility(IRoutesMapper)
     route = mapper.get_route(route_name) if mapper is not None else None
     pattern = getattr(route, 'pattern', None)
     if not pattern:
         return False
-    prefix, star, remainder = pattern.rpartition('*')
-    if not star or not remainder.isidentifier():
+    match = star_at_end.search(pattern)
+    if match is None or not match.group(1):
+        # no stararg, or an anonymous one (``/foo/*``) which urldispatch
+        # does not treat as a remainder either
         return False
-    return prefix.endswith('/')
+    return pattern[: match.start()].endswith('/')
 
 
 class URLMethodsMixin:
