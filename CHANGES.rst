@@ -1,3 +1,17 @@
+unreleased
+==========
+
+Bug Fixes
+---------
+
+- Fix issues where permissions may be checked on exception views. This is not
+  supposed to happen in normal circumstances.
+
+  This also prevents issues where a ``request.url`` fails to be decoded when
+  logging info when ``pyramid.debug_authorization`` is enabled.
+
+  See https://github.com/Pylons/pyramid/pull/3741
+
 .. _changes_2.0.3:
 
 2.0.3 (2026-11-26)
