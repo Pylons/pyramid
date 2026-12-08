@@ -48,6 +48,16 @@ Features
 Bug Fixes
 ---------
 
+- Fix a duplicated slash in ``request.resource_url(resource, route_name=...)``
+  when the named route's pattern has a ``*stararg`` immediately preceded by a
+  slash, such as ``/foo/*traverse``. The generated url was ``/foo//a/b/``
+  instead of ``/foo/a/b/``. Patterns such as ``/foo*traverse``, whose stararg
+  is not preceded by a slash, are unchanged. As a consequence of normalizing
+  the remainder, a route pregenerator now receives ``traverse`` without the
+  leading empty segment (``('a', 'b', '')`` rather than
+  ``('', 'a', 'b', '')``).
+  See https://github.com/Pylons/pyramid/issues/1278
+
 - Remove the non-existent ``debug`` option from the
   ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
   ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
