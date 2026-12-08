@@ -1,3 +1,55 @@
+unreleased
+==========
+
+Bug Fixes
+---------
+
+- Fix issues where permissions may be checked on exception views. This is not
+  supposed to happen in normal circumstances.
+
+  This also prevents issues where a ``request.url`` fails to be decoded when
+  logging info when ``pyramid.debug_authorization`` is enabled.
+
+  See https://github.com/Pylons/pyramid/pull/3741
+
+- Applications raising ``pyramid.exceptions.BadCSRFToken`` and
+  ``pyramid.exceptions.BadCSRFOrigin`` were returning invalid HTTP status
+  lines with values like ``400 Bad CSRF Origin`` instead of
+  ``400 Bad Request``.
+
+  See https://github.com/Pylons/pyramid/pull/3742
+
+- The methods ``LegacySessionCSRFStoragePolicy.check_csrf_token``,
+  ``SessionCSRFStoragePolicy.check_csrf_token`` and
+  ``CookieCSRFStoragePolicy.check_csrf_token`` now use
+  ``errors='backslashreplace'`` when encoding the ``supplied_token`` to
+  ``"latin-1"``.
+  Previously ``UnicodeEncodeError`` was raised when ``supplied_token``
+  could not be encoded to ``"latin-1"``.
+  See https://github.com/Pylons/pyramid/pull/3800
+
+- Correct the ``pop`` declaration on the documentation-only
+  ``pyramid.interfaces.IDict``.  It was declared ``pop(k, default=None)``,
+  which contradicts its own docstring: with a default always bound, the
+  KeyError case it describes cannot arise.  It now reads ``pop(k, *args)``,
+  matching ``dict.pop``.  Also correct the ``popitem`` docstring, which
+  referred to a key ``k`` that the method does not take.
+  See https://github.com/Pylons/pyramid/issues/3237
+
+- Fix a ``TypeError`` that occurred when using
+  ``pyramid.authentication.RepozeWho1AuthenticationPolicy`` with debug logging enabled
+  and the ``authenticated_userid`` was ``None``.
+  See https://github.com/Pylons/pyramid/pull/3814
+
+- Remove the non-existent ``debug`` option from the
+  ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
+  ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
+  raised ``TypeError``. See https://github.com/Pylons/pyramid/issues/3681
+
+- Fix an ``AttributeError`` in ``pserve`` when the server is loaded from a
+  different config URI than the app, such as when using ``--server``.
+  See https://github.com/Pylons/pyramid/pull/3852
+
 .. _changes_2.0.3:
 
 2.0.3 (2026-11-26)
