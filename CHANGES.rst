@@ -58,6 +58,19 @@ Features
   ``route_prefix`` as documented. See Backward Incompatibilities for details.
   See https://github.com/Pylons/pyramid/pull/3853
 
+- URLs generated for a route whose pattern has a ``*stararg`` immediately
+  preceded by a slash, such as ``/foo/*traverse``, no longer contain a
+  duplicated slash when the remainder starts with a slash.
+  ``request.route_url('foo', traverse='/a/b')`` now generates ``/foo/a/b``
+  instead of ``/foo//a/b``, and ``request.resource_url(resource,
+  route_name='foo')`` generates ``/foo/a/b/`` instead of ``/foo//a/b/``. A
+  route pattern of ``/*traverse`` no longer generates a scheme-relative
+  ``//a/b``. One leading slash is now dropped from the remainder of such
+  routes, whether it is passed as a string or as a tuple starting with an
+  empty segment. Patterns such as ``/foo*traverse``, whose stararg is not
+  preceded by a slash, are unchanged.
+  See https://github.com/Pylons/pyramid/issues/1278
+
 Bug Fixes
 ---------
 
@@ -73,19 +86,6 @@ Bug Fixes
   unhandled exception (and the request with a 500 error) instead of treating
   the request as unauthenticated.
   See https://github.com/Pylons/pyramid/pull/3884
-
-- Fix a duplicated slash in urls generated for a route whose pattern has a
-  ``*stararg`` immediately preceded by a slash, such as ``/foo/*traverse``.
-  When the remainder started with a slash, the pattern's slash was doubled:
-  ``request.route_url('foo', traverse='/a/b')`` generated ``/foo//a/b``
-  and ``request.resource_url(resource, route_name='foo')`` generated
-  ``/foo//a/b/``, instead of ``/foo/a/b`` and ``/foo/a/b/``. A route
-  pattern of ``/*traverse`` generated a scheme-relative ``//a/b``. One
-  leading slash is now dropped from the remainder of such routes, whether
-  it is passed as a string or as a tuple starting with an empty segment.
-  Patterns such as ``/foo*traverse``, whose stararg is not preceded by a
-  slash, are unchanged.
-  See https://github.com/Pylons/pyramid/issues/1278
 
 - Remove the non-existent ``debug`` option from the
   ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only

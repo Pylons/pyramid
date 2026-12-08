@@ -55,6 +55,12 @@ Minor Feature Additions
   See `Backward Incompatibilities`_ for details.
   See https://github.com/Pylons/pyramid/pull/3853
 
+- URLs generated for a route whose pattern has a ``*stararg`` immediately preceded by a slash, such as ``/foo/*traverse``, no longer contain a duplicated slash when the remainder starts with a slash.
+  :meth:`pyramid.request.Request.route_url` with ``traverse='/a/b'`` now generates ``/foo/a/b`` instead of ``/foo//a/b``, and :meth:`pyramid.request.Request.resource_url` with a ``route_name`` generates ``/foo/a/b/`` instead of ``/foo//a/b/``.
+  A route pattern of ``/*traverse`` no longer generates a scheme-relative URL such as ``//a/b``.
+  Patterns such as ``/foo*traverse``, whose stararg is not preceded by a slash, are unchanged.
+  See https://github.com/Pylons/pyramid/issues/1278
+
 Deprecations
 ------------
 
