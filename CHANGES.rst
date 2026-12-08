@@ -46,6 +46,10 @@ Bug Fixes
   ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
   raised ``TypeError``. See https://github.com/Pylons/pyramid/issues/3681
 
+- Fix an ``AttributeError`` in ``pserve`` when the server is loaded from a
+  different config URI than the app, such as when using ``--server``.
+  See https://github.com/Pylons/pyramid/pull/3852
+
 .. _changes_2.0.3:
 
 2.0.3 (2026-11-26)

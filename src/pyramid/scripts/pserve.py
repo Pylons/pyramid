@@ -205,7 +205,7 @@ class PServeCommand:
 
         server_loader = loader
         if server_spec != app_spec:
-            server_loader = self.get_config_loader(server_spec)
+            server_loader = self._get_config_loader(server_spec)
 
         # do not open the browser on each reload so check hupper first
         if self.args.browser and not hupper.is_active():
