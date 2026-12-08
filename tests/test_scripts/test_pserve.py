@@ -51,6 +51,26 @@ class TestPServeCommand(unittest.TestCase):
             app.global_conf, {'a': '1', 'b': '2', '__script__': 'pserve'}
         )
 
+    def test_server_loaded_from_different_config_uri(self):
+        inst = self._makeOne('development.ini', '--server', 'wsgiref')
+        app = dummy.DummyApp()
+        loader = self.loader
+        uris = []
+
+        def get_loader(uri):
+            uris.append(uri)
+            return loader(uri)
+
+        inst._get_config_loader = get_loader
+        loader.get_wsgi_app = lambda name, global_conf: app
+        loader.server = lambda x: x
+
+        inst.run()
+        self.assertEqual(uris, ['development.ini', 'egg:pyramid'])
+        server_calls = [c for c in loader.calls if c['op'] == 'server']
+        self.assertEqual(len(server_calls), 1)
+        self.assertEqual(server_calls[0]['name'], 'wsgiref')
+
     def test_original_ignore_files(self):
         msg = 'A change to "ignore_files" was detected'
 

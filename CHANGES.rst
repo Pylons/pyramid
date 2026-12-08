@@ -27,6 +27,10 @@ Bug Fixes
   and the ``authenticated_userid`` was ``None``.
   See https://github.com/Pylons/pyramid/pull/3814
 
+- Fix an ``AttributeError`` in ``pserve`` when the server is loaded from a
+  different config URI than the app, such as when using ``--server``.
+  See https://github.com/Pylons/pyramid/pull/3852
+
 2.1 (2026-03-10)
 ================
 
