@@ -41,6 +41,11 @@ Bug Fixes
   and the ``authenticated_userid`` was ``None``.
   See https://github.com/Pylons/pyramid/pull/3814
 
+- Remove the non-existent ``debug`` option from the
+  ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
+  ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
+  raised ``TypeError``. See https://github.com/Pylons/pyramid/issues/3681
+
 .. _changes_2.0.3:
 
 2.0.3 (2026-11-26)
