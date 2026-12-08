@@ -12,6 +12,13 @@ Bug Fixes
 
   See https://github.com/Pylons/pyramid/pull/3741
 
+- Applications raising ``pyramid.exceptions.BadCSRFToken`` and
+  ``pyramid.exceptions.BadCSRFOrigin`` were returning invalid HTTP status
+  lines with values like ``400 Bad CSRF Origin`` instead of
+  ``400 Bad Request``.
+
+  See https://github.com/Pylons/pyramid/pull/3742
+
 .. _changes_2.0.3:
 
 2.0.3 (2026-11-26)
