@@ -241,7 +241,7 @@ class RepozeWho1AuthenticationPolicy(CallbackAuthenticationPolicy):
 
         if userid is None:
             self.debug and self._log(
-                'repoze.who.userid is None, returning None' % userid,
+                'repoze.who.userid is None, returning None',
                 'authenticated_userid',
                 request,
             )
@@ -946,13 +946,6 @@ class AuthTktCookieHelper:
        be required to re-login.
 
        Optional.
-
-    ``debug``
-
-        Default: ``False``.  If ``debug`` is ``True``, log messages to the
-        Pyramid debug logger about the results of various authentication
-        steps.  The output from debugging is useful for reporting to maillist
-        or IRC channels when asking for support. Optional.
 
     ``samesite``
 

@@ -1,3 +1,36 @@
+unreleased
+==========
+
+Bug Fixes
+---------
+
+- Remove the non-existent ``debug`` option from the
+  ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
+  ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
+  raised ``TypeError``. See https://github.com/Pylons/pyramid/issues/3681
+
+- Avoid ``inspect.getfullargspec`` when checking view and subscriber
+  callables so Python 3.14's deferred annotation evaluation does not resolve
+  annotations that Pyramid does not use. See
+  https://github.com/Pylons/pyramid/issues/3812
+
+- Correct the ``pop`` declaration on the documentation-only
+  ``pyramid.interfaces.IDict``.  It was declared ``pop(k, default=None)``,
+  which contradicts its own docstring: with a default always bound, the
+  KeyError case it describes cannot arise.  It now reads ``pop(k, *args)``,
+  matching ``dict.pop``.  Also correct the ``popitem`` docstring, which
+  referred to a key ``k`` that the method does not take.
+  See https://github.com/Pylons/pyramid/issues/3237
+
+- Fix a ``TypeError`` that occurred when using
+  ``pyramid.authentication.RepozeWho1AuthenticationPolicy`` with debug logging enabled
+  and the ``authenticated_userid`` was ``None``.
+  See https://github.com/Pylons/pyramid/pull/3814
+
+- Fix an ``AttributeError`` in ``pserve`` when the server is loaded from a
+  different config URI than the app, such as when using ``--server``.
+  See https://github.com/Pylons/pyramid/pull/3852
+
 2.1 (2026-03-10)
 ================
 
