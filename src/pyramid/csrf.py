@@ -354,7 +354,11 @@ def check_csrf_origin(
 
     # Parse our origin so we we can extract the required information from
     # it.
-    originp = urlparse(origin)
+    try:
+        originp = urlparse(origin)
+    except ValueError:
+        # e.g. an unbalanced or invalid IPv6 bracket in the netloc
+        return _fail(f"{origin} is not a valid URL.")
 
     # Ensure that our Referer is also secure.
     if originp.scheme != "https":

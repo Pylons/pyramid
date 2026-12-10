@@ -48,6 +48,12 @@ Features
 Bug Fixes
 ---------
 
+- ``pyramid.csrf.check_csrf_origin`` now fails the check (raising
+  ``BadCSRFOrigin``, or returning ``False`` with ``raises=False``) when the
+  ``Origin`` or ``Referer`` header is not a parseable URL, such as
+  ``https://[::1``. Previously ``urllib.parse.urlparse`` raised ``ValueError``
+  and the request failed with a 500 error instead of a 400.
+
 - ``pyramid.authentication.parse_ticket`` now raises ``BadTicket`` instead of
   ``TypeError`` when the digest of an ``auth_tkt`` cookie contains non-ASCII
   characters. Such a cookie made ``AuthTktCookieHelper.identify`` fail with an
