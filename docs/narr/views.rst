@@ -175,9 +175,11 @@ HTTP Exceptions
 
 All :mod:`pyramid.httpexceptions` classes which are documented as inheriting
 from the :class:`pyramid.httpexceptions.HTTPException` are :term:`http
-exception` objects.  Return an HTTP exception from a view to use it as the
-response.  A regular view can also *raise* an HTTP exception for Pyramid to
-handle.
+exception` objects.  In a regular view, *raise* an HTTP exception so Pyramid
+can look up the matching :term:`exception view`.  For example, raising
+:exc:`~pyramid.httpexceptions.HTTPNotFound` invokes the configured
+:term:`Not Found View`.  Returning the exception directly sends its response
+and bypasses exception view lookup.
 
 In an :term:`exception view`, return the HTTP exception.  The default
 exception-handling tween makes a single attempt to turn the original exception
@@ -195,17 +197,6 @@ Unauthorized`` status:
 
     def aview(request):
         raise HTTPUnauthorized()
-
-An HTTP exception, instead of being raised, can alternately be *returned* (HTTP
-exceptions are also valid response objects):
-
-.. code-block:: python
-    :linenos:
-
-    from pyramid.httpexceptions import HTTPUnauthorized
-
-    def aview(request):
-        return HTTPUnauthorized()
 
 A shortcut for creating an HTTP exception is the
 :func:`pyramid.httpexceptions.exception_response` function.  This function
@@ -370,19 +361,8 @@ styles.
 Using a View Callable to do an HTTP Redirect
 --------------------------------------------
 
-You can issue an HTTP redirect by using the
-:class:`pyramid.httpexceptions.HTTPFound` class.  Returning an instance of
-this class sends a "302 Found" response.
-
-.. code-block:: python
-    :linenos:
-
-    from pyramid.httpexceptions import HTTPFound
-
-    def myview(request):
-        return HTTPFound(location='http://example.com')
-
-A regular view can also *raise* an HTTPFound exception.
+To issue a "302 Found" redirect from a regular view, raise
+:class:`pyramid.httpexceptions.HTTPFound`.
 
 .. code-block:: python
     :linenos:
