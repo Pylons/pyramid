@@ -133,6 +133,8 @@ def _compile_route(route):
     remainder = None
     if star_at_end.search(route):
         route, remainder = route.rsplit('*', 1)
+    # e.g. '/foo/*traverse' rather than '/foo*traverse'
+    remainder_follows_slash = bool(remainder) and route.endswith('/')
 
     pat = route_re.split(route)
 
@@ -214,6 +216,13 @@ def _compile_route(route):
                     if v.__class__ is not str:
                         v = str(v)
                     v = q(v)
+                if remainder_follows_slash and v.startswith('/'):
+                    # The pattern already supplies the slash separating it
+                    # from the remainder, so drop the remainder's leading
+                    # slash (a string such as '/a/b' or a tuple starting
+                    # with the root segment, such as ('', 'a', 'b')) rather
+                    # than generate a doubled slash.
+                    v = v[1:]
             else:
                 if v.__class__ is not str:
                     v = str(v)

@@ -418,87 +418,6 @@ class TestURLMethodsMixin(unittest.TestCase):
         self.assertEqual(result, 'http://example.com:5432/1/2/3')
         self.assertEqual(route.kw, {'fred': ('', 'a', 'b', 'c', '')})
 
-    def _resource_url_route_kw(self, pattern, virtual_path_tuple, **kw):
-        from pyramid.interfaces import IRoutesMapper
-
-        environ = {
-            'wsgi.url_scheme': 'http',
-            'SERVER_PORT': '8080',
-            'SERVER_NAME': 'example.com',
-        }
-        request = self._makeOne(environ)
-        adapter = self._registerResourceURL(request.registry)
-        adapter.virtual_path_tuple = virtual_path_tuple
-        route = DummyRoute('/dummy')
-        route.pattern = pattern
-        request.registry.registerUtility(
-            DummyRoutesMapper(route), IRoutesMapper
-        )
-        request.resource_url(DummyContext(), route_name='foo', **kw)
-        return route.kw
-
-    def test_resource_url_with_route_name_stararg_prefixed_by_slash(self):
-        # the pattern ends with ``/`` before the stararg, so the leading
-        # empty segment of the virtual path must be dropped (see #1278).
-        # DummyRoute.generate echoes its arguments, so the generated url is
-        # not asserted here - it is covered by Test_resource_url_with_route.
-        kw = self._resource_url_route_kw('/1/2/*traverse', ('', 'a', 'b', ''))
-        self.assertEqual(kw, {'traverse': ('a', 'b', '')})
-
-    def test_resource_url_with_route_name_stararg_not_prefixed_by_slash(self):
-        # the pattern does not end with ``/`` before the stararg, so the
-        # leading empty segment is required to keep the separator
-        kw = self._resource_url_route_kw('/1/2*traverse', ('', 'a', 'b', ''))
-        self.assertEqual(kw, {'traverse': ('', 'a', 'b', '')})
-
-    def test_resource_url_with_route_name_root_resource(self):
-        kw = self._resource_url_route_kw('/1/2/*traverse', ('',))
-        self.assertEqual(kw, {'traverse': ()})
-
-    def test_resource_url_with_route_name_no_stararg_in_pattern(self):
-        # a route whose pattern has no trailing stararg: the remainder is
-        # passed through unchanged (it is ignored by route generation)
-        kw = self._resource_url_route_kw('/1/2/3', ('', 'a', 'b', ''))
-        self.assertEqual(kw, {'traverse': ('', 'a', 'b', '')})
-
-    def test_resource_url_with_route_name_anonymous_stararg(self):
-        # an anonymous ``*`` is not a remainder in urldispatch, so the
-        # virtual path is passed through unchanged
-        kw = self._resource_url_route_kw('/1/2/*', ('', 'a', 'b', ''))
-        self.assertEqual(kw, {'traverse': ('', 'a', 'b', '')})
-
-    def test_resource_url_with_route_name_no_route(self):
-        # a route name unknown to the mapper: nothing to inspect, so the
-        # virtual path is passed through unchanged
-        from pyramid.interfaces import IRoutesMapper
-
-        request = self._makeOne()
-        adapter = self._registerResourceURL(request.registry)
-        adapter.virtual_path_tuple = ('', 'a', 'b', '')
-        request.registry.registerUtility(
-            DummyRoutesMapper(None), IRoutesMapper
-        )
-        request.route_url = lambda *a, **kw: kw
-        kw = request.resource_url(DummyContext(), route_name='foo')
-        self.assertEqual(kw, {'traverse': ('', 'a', 'b', '')})
-
-    def test_route_remainder_follows_slash_uses_stararg_regex(self):
-        # ``pyramid.urldispatch.star_at_end`` accepts ``*1x`` as a stararg
-        # name (``str.isidentifier`` would not), and the helper must agree
-        # with urldispatch about what counts as a stararg
-        from pyramid.interfaces import IRoutesMapper
-        from pyramid.url import _route_remainder_follows_slash
-
-        route = DummyRoute('/dummy')
-        route.pattern = '/1/2/*1x'
-        request = self._makeOne()
-        request.registry.registerUtility(
-            DummyRoutesMapper(route), IRoutesMapper
-        )
-        self.assertTrue(
-            _route_remainder_follows_slash(request.registry, 'foo')
-        )
-
     def test_resource_path(self):
         request = self._makeOne()
         self._registerResourceURL(request.registry)
@@ -1178,12 +1097,12 @@ class TestURLMethodsMixin(unittest.TestCase):
         self.assertEqual(result, 'http://example.com:8000/abc')
 
 
-class Test_resource_url_with_route(unittest.TestCase):
-    """``resource_url(..., route_name=...)`` against real routes (#1278).
+class TestURLMethodsMixinWithStarargRoutes(unittest.TestCase):
+    """URL generation against real routes with a ``*stararg`` (#1278).
 
-    These run the route through ``pyramid.urldispatch`` instead of a
-    ``DummyRoute``, so the assertions inspect the generated url itself
-    rather than the arguments echoed back by a fake generator.
+    A pattern such as ``/foo/*traverse`` already ends with the slash that
+    separates it from the remainder, so a remainder that starts with a
+    slash must not double it.
     """
 
     def setUp(self):
@@ -1212,7 +1131,7 @@ class Test_resource_url_with_route(unittest.TestCase):
             resource = child
         return resource
 
-    def test_stararg_prefixed_by_slash(self):
+    def test_resource_url_stararg_prefixed_by_slash(self):
         self.config.add_route('foo', '/foo/*traverse')
         request = self._makeRequest()
         resource = self._makeResource('a', 'b')
@@ -1220,10 +1139,13 @@ class Test_resource_url_with_route(unittest.TestCase):
             request.resource_url(resource, route_name='foo'),
             'http://localhost/foo/a/b/',
         )
+        self.assertEqual(
+            request.resource_url(resource, 'kid', route_name='foo'),
+            'http://localhost/foo/a/b/kid',
+        )
 
-    def test_stararg_not_prefixed_by_slash(self):
-        # here the empty root segment supplies the separator, so the url
-        # is correct before and after the fix
+    def test_resource_url_stararg_not_prefixed_by_slash(self):
+        # the empty root segment supplies the separator here
         self.config.add_route('foo', '/foo*traverse')
         request = self._makeRequest()
         resource = self._makeResource('a', 'b')
@@ -1232,7 +1154,7 @@ class Test_resource_url_with_route(unittest.TestCase):
             'http://localhost/foo/a/b/',
         )
 
-    def test_root_resource(self):
+    def test_resource_url_root_resource(self):
         self.config.add_route('foo', '/foo/*traverse')
         request = self._makeRequest()
         self.assertEqual(
@@ -1240,7 +1162,7 @@ class Test_resource_url_with_route(unittest.TestCase):
             'http://localhost/foo/',
         )
 
-    def test_route_without_stararg(self):
+    def test_resource_url_route_without_stararg(self):
         self.config.add_route('foo', '/foo')
         request = self._makeRequest()
         resource = self._makeResource('a', 'b')
@@ -1249,7 +1171,7 @@ class Test_resource_url_with_route(unittest.TestCase):
             'http://localhost/foo',
         )
 
-    def test_pregenerator_receives_remainder_without_root_segment(self):
+    def test_resource_url_pregenerator_receives_virtual_path(self):
         seen = {}
 
         def pregenerator(request, elements, kw):
@@ -1261,8 +1183,68 @@ class Test_resource_url_with_route(unittest.TestCase):
         )
         request = self._makeRequest()
         resource = self._makeResource('a', 'b')
-        request.resource_url(resource, route_name='foo')
-        self.assertEqual(seen['traverse'], ('a', 'b', ''))
+        self.assertEqual(
+            request.resource_url(resource, route_name='foo'),
+            'http://localhost/foo/a/b/',
+        )
+        self.assertEqual(seen['traverse'], ('', 'a', 'b', ''))
+
+    def test_route_url_stararg_prefixed_by_slash(self):
+        self.config.add_route('foo', '/foo/*traverse')
+        request = self._makeRequest()
+        self.assertEqual(
+            request.route_url('foo', traverse='/a/b'),
+            'http://localhost/foo/a/b',
+        )
+        self.assertEqual(
+            request.route_url('foo', traverse=('a', 'b')),
+            'http://localhost/foo/a/b',
+        )
+        self.assertEqual(
+            request.route_path('foo', traverse='/a/b'), '/foo/a/b'
+        )
+
+    def test_route_url_stararg_not_prefixed_by_slash(self):
+        self.config.add_route('foo', '/foo*traverse')
+        request = self._makeRequest()
+        self.assertEqual(
+            request.route_url('foo', traverse='/a/b'),
+            'http://localhost/foo/a/b',
+        )
+
+    def test_route_url_docstring_example(self):
+        self.config.add_route('foobar', '{foo}/{bar}/*traverse')
+        request = self._makeRequest()
+        for traverse in ('/a/b', ('a', 'b')):
+            self.assertEqual(
+                request.route_url(
+                    'foobar', foo='1', bar='2', traverse=traverse
+                ),
+                'http://localhost/1/2/a/b',
+            )
+
+    def test_route_path_root_stararg(self):
+        # '//a/b' would be a scheme-relative url naming host 'a'
+        self.config.add_route('root', '/*traverse')
+        request = self._makeRequest()
+        self.assertEqual(request.route_path('root', traverse='/a/b'), '/a/b')
+        self.assertEqual(
+            request.resource_path(
+                self._makeResource('a', 'b'), route_name='root'
+            ),
+            '/a/b/',
+        )
+
+    def test_current_route_url_round_trip(self):
+        self.config.add_route('foo', '/foo/*traverse')
+        request = self._makeRequest()
+        request.matched_route = self.config.get_routes_mapper().get_route(
+            'foo'
+        )
+        request.matchdict = {'traverse': ('a', 'b')}
+        self.assertEqual(
+            request.current_route_url(), 'http://localhost/foo/a/b'
+        )
 
 
 class Test_route_url(unittest.TestCase):
@@ -1621,7 +1603,6 @@ class DummyRoutesMapper:
 class DummyRoute:
     pregenerator = None
     name = 'route'
-    pattern = None
 
     def __init__(self, result='/1/2/3'):
         self.result = result

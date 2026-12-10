@@ -358,6 +358,53 @@ class TestCompileRoute(unittest.TestCase):
             '/foo/1/biz/2/bar/a/b',
         )
 
+    def test_star_prefixed_by_slash(self):
+        # the pattern supplies the separating slash, so a remainder that
+        # starts with one must not double it (#1278)
+        matcher, generator = self._callFUT('/foo/*traverse')
+        self.assertEqual(generator({'traverse': '/a/b'}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': 'a/b'}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': ('a', 'b')}), '/foo/a/b')
+        self.assertEqual(
+            generator({'traverse': ('', 'a', 'b', '')}), '/foo/a/b/'
+        )
+        self.assertEqual(generator({'traverse': ('',)}), '/foo/')
+        self.assertEqual(generator({'traverse': ()}), '/foo/')
+        self.assertEqual(generator({'traverse': '/'}), '/foo/')
+        self.assertEqual(generator({'traverse': ''}), '/foo/')
+        # only one slash is dropped
+        self.assertEqual(generator({'traverse': '//a'}), '/foo//a')
+        self.assertEqual(matcher('/foo/a/b'), {'traverse': ('a', 'b')})
+
+    def test_star_prefixed_by_slash_after_placeholder(self):
+        matcher, generator = self._callFUT('{foo}/{bar}/*traverse')
+        self.assertEqual(
+            generator({'foo': 1, 'bar': 2, 'traverse': '/a/b'}), '/1/2/a/b'
+        )
+
+    def test_star_at_root(self):
+        matcher, generator = self._callFUT('/*traverse')
+        self.assertEqual(generator({'traverse': '/a/b'}), '/a/b')
+        self.assertEqual(generator({'traverse': ('', 'a', 'b')}), '/a/b')
+        self.assertEqual(generator({'traverse': ''}), '/')
+
+    def test_star_not_prefixed_by_slash(self):
+        # the remainder's leading slash is the separator, so it is kept
+        matcher, generator = self._callFUT('/foo*traverse')
+        self.assertEqual(generator({'traverse': '/a/b'}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': ('', 'a', 'b')}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': ('a', 'b')}), '/fooa/b')
+
+    def test_star_not_prefixed_by_slash_after_placeholder(self):
+        matcher, generator = self._callFUT('/foo/{bar}*traverse')
+        self.assertEqual(
+            generator({'bar': 'x', 'traverse': '/a/b'}), '/foo/x/a/b'
+        )
+
+    def test_anonymous_star_is_not_a_remainder(self):
+        matcher, generator = self._callFUT('/foo/*')
+        self.assertEqual(generator({}), '/foo/')
+
     def test_no_beginning_slash(self):
         matcher, generator = self._callFUT('foo/:baz/biz/:buz/bar')
         self.assertEqual(
