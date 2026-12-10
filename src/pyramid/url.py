@@ -14,7 +14,6 @@ from pyramid.traversal import (
     ResourceURL,
     quote_path_segment,
 )
-from pyramid.urldispatch import star_at_end
 from pyramid.util import bytes_
 
 QUERY_SAFE = "/?:@!$&'()*+,;="  # RFC 3986
@@ -56,28 +55,6 @@ def parse_url_overrides(request, kw):
         frag = '#' + url_quote(anchor, ANCHOR_SAFE)
 
     return app_url, qs, frag
-
-
-def _route_remainder_follows_slash(reg, route_name):
-    """Return ``True`` if the route named ``route_name`` has a trailing
-    ``*stararg`` whose pattern prefix already ends with a slash (e.g.
-    ``/foo/*traverse`` as opposed to ``/foo*traverse``).
-
-    The stararg is detected with the same regex that
-    ``pyramid.urldispatch._compile_route`` uses to find it, so that the two
-    cannot disagree about what counts as a stararg.
-    """
-    mapper = reg.queryUtility(IRoutesMapper)
-    route = mapper.get_route(route_name) if mapper is not None else None
-    pattern = getattr(route, 'pattern', None)
-    if not pattern:
-        return False
-    match = star_at_end.search(pattern)
-    if match is None or not match.group(1):
-        # no stararg, or an anonymous one (``/foo/*``) which urldispatch
-        # does not treat as a remainder either
-        return False
-    return pattern[: match.start()].endswith('/')
 
 
 class URLMethodsMixin:
@@ -567,18 +544,6 @@ class URLMethodsMixin:
                 # virtual_path_tuple
                 remainder = tuple(url_adapter.virtual_path.split('/'))
             remainder_name = kw.get('route_remainder_name', 'traverse')
-            # A pattern such as ``/foo/*traverse`` already ends with the
-            # slash that separates the pattern from the stararg, so the
-            # leading empty segment of the resource's virtual path must be
-            # dropped or the generated url gets a duplicated slash
-            # (e.g. ``/foo//traverse``).  For ``/foo*traverse`` the empty
-            # segment is required to keep that slash.
-            if (
-                remainder
-                and remainder[0] == ''
-                and _route_remainder_follows_slash(reg, route_name)
-            ):
-                remainder = remainder[1:]
             urlkw[remainder_name] = remainder
 
             if 'route_kw' in kw:
