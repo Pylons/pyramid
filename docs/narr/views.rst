@@ -162,10 +162,8 @@ Usually when a Python exception is raised within a view callable,
 :term:`WSGI` server which invoked the application.  It is usually caught and
 logged there.
 
-However, for convenience, a special set of exceptions exists.  When one of
-these exceptions is raised within a view callable, it will always cause
-:app:`Pyramid` to generate a response.  These are known as :term:`HTTP
-exception` objects.
+By default, :app:`Pyramid` can turn certain exceptions raised by a regular
+view into responses.  These are known as :term:`HTTP exception` objects.
 
 .. index::
    single: HTTP exceptions
@@ -177,9 +175,14 @@ HTTP Exceptions
 
 All :mod:`pyramid.httpexceptions` classes which are documented as inheriting
 from the :class:`pyramid.httpexceptions.HTTPException` are :term:`http
-exception` objects.  Instances of an HTTP exception object may either be
-*returned* or *raised* from within view code.  In either case (return or raise)
-the instance will be used as the view's response.
+exception` objects.  Return an HTTP exception from a view to use it as the
+response.  A regular view can also *raise* an HTTP exception for Pyramid to
+handle.
+
+In an :term:`exception view`, return the HTTP exception.  The default
+exception-handling tween makes a single attempt to turn the original exception
+into a response, so raising an exception in that view can propagate to the
+WSGI server.
 
 For example, the :class:`pyramid.httpexceptions.HTTPUnauthorized` exception can
 be raised.  This will cause a response to be generated with a ``401
@@ -368,10 +371,8 @@ Using a View Callable to do an HTTP Redirect
 --------------------------------------------
 
 You can issue an HTTP redirect by using the
-:class:`pyramid.httpexceptions.HTTPFound` class.  Raising or returning an
-instance of this class will cause the client to receive a "302 Found" response.
-
-To do so, you can *return* a :class:`pyramid.httpexceptions.HTTPFound` instance.
+:class:`pyramid.httpexceptions.HTTPFound` class.  Returning an instance of
+this class sends a "302 Found" response.
 
 .. code-block:: python
     :linenos:
@@ -381,7 +382,7 @@ To do so, you can *return* a :class:`pyramid.httpexceptions.HTTPFound` instance.
     def myview(request):
         return HTTPFound(location='http://example.com')
 
-Alternately, you can *raise* an HTTPFound exception instead of returning one.
+A regular view can also *raise* an HTTPFound exception.
 
 .. code-block:: python
     :linenos:
@@ -393,6 +394,30 @@ Alternately, you can *raise* an HTTPFound exception instead of returning one.
 
 When the instance is raised, it is caught by the default :term:`exception
 response` handler and turned into a response.
+
+To redirect from an :term:`exception view`, return the response.  For example,
+an exception view for :exc:`~pyramid.httpexceptions.HTTPForbidden` can return a
+redirect to the login page.
+
+.. doctest:: exception-view-redirect
+
+    >>> from pyramid.config import Configurator
+    >>> from pyramid.httpexceptions import HTTPForbidden, HTTPFound
+    >>> from pyramid.request import Request
+    >>> def private_view(request):
+    ...     raise HTTPForbidden()
+    >>> def forbidden_view(request):
+    ...     return HTTPFound(location='/login')
+    >>> with Configurator() as config:
+    ...     config.add_route('private', '/private')
+    ...     config.add_view(private_view, route_name='private')
+    ...     config.add_exception_view(forbidden_view, context=HTTPForbidden)
+    ...     app = config.make_wsgi_app()
+    >>> response = Request.blank('/private').get_response(app)
+    >>> response.status_int
+    302
+    >>> response.location
+    'http://localhost/login'
 
 .. index::
    single: unicode, views, and forms
