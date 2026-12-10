@@ -48,6 +48,12 @@ Features
 Bug Fixes
 ---------
 
+- ``pyramid.csrf.check_csrf_origin`` now fails the check (raising
+  ``BadCSRFOrigin``, or returning ``False`` with ``raises=False``) when the
+  ``Origin`` or ``Referer`` header is not a parseable URL, such as
+  ``https://[::1``. Previously ``urllib.parse.urlparse`` raised ``ValueError``
+  and the request failed with a 500 error instead of a 400.
+
 - Fix a duplicated slash in ``request.resource_url(resource, route_name=...)``
   when the named route's pattern has a ``*stararg`` immediately preceded by a
   slash, such as ``/foo/*traverse``. The generated url was ``/foo//a/b/``
