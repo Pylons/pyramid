@@ -48,6 +48,13 @@ Features
 Bug Fixes
 ---------
 
+- ``pyramid.authentication.parse_ticket`` now raises ``BadTicket`` instead of
+  ``TypeError`` when the digest of an ``auth_tkt`` cookie contains non-ASCII
+  characters. Such a cookie made ``AuthTktCookieHelper.identify`` fail with an
+  unhandled exception (and the request with a 500 error) instead of treating
+  the request as unauthenticated.
+  See https://github.com/Pylons/pyramid/pull/3884
+
 - Fix a duplicated slash in urls generated for a route whose pattern has a
   ``*stararg`` immediately preceded by a slash, such as ``/foo/*traverse``.
   When the remainder started with a slash, the pattern's slash was doubled:

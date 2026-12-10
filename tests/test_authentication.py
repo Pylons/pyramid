@@ -1440,6 +1440,14 @@ class Test_parse_ticket(unittest.TestCase):
         ticket = 'x' * 32 + '11111111' + 'a!b!c'
         self._assertRaisesBadTicket('secret', ticket, '0.0.0.0')
 
+    def test_digest_sig_non_ascii(self):
+        ticket = '\xe9' * 32 + '0000000auserid!a,b!'
+        self._assertRaisesBadTicket('secret', ticket, '0.0.0.0')
+
+    def test_digest_sig_non_latin1(self):
+        ticket = '\u20ac' * 32 + '0000000auserid!a,b!'
+        self._assertRaisesBadTicket('secret', ticket, '0.0.0.0')
+
     def test_correct_with_user_data(self):
         ticket = text_('66f9cc3e423dc57c91df696cf3d1f0d80000000auserid!a,b!')
         result = self._callFUT('secret', ticket, '0.0.0.0')
