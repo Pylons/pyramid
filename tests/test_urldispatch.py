@@ -358,6 +358,36 @@ class TestCompileRoute(unittest.TestCase):
             '/foo/1/biz/2/bar/a/b',
         )
 
+    def test_with_star_prefixed_by_slash(self):
+        matcher, generator = self._callFUT('/foo/*traverse')
+        self.assertEqual(matcher('/foo/a/b'), {'traverse': ('a', 'b')})
+        # a string remainder starting with a slash must not produce a
+        # duplicated slash: the pattern already ends with the separator
+        self.assertEqual(generator({'traverse': '/a/b'}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': ('a', 'b')}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': ('', 'a', 'b')}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': 'a/b'}), '/foo/a/b')
+        # only one leading slash is dropped
+        self.assertEqual(generator({'traverse': '//a/b'}), '/foo//a/b')
+        self.assertEqual(generator({'traverse': ''}), '/foo/')
+
+    def test_with_star_prefixed_by_slash_with_segments(self):
+        # the documented route_url example: traverse='/a/b' gives
+        # '/1/2/a/b', not '/1/2//a/b'
+        matcher, generator = self._callFUT('{foo}/{bar}/*traverse')
+        self.assertEqual(
+            generator({'foo': '1', 'bar': '2', 'traverse': '/a/b'}),
+            '/1/2/a/b',
+        )
+
+    def test_with_star_not_prefixed_by_slash(self):
+        matcher, generator = self._callFUT('/foo*traverse')
+        # here the leading slash of the remainder supplies the separator,
+        # so it must be kept
+        self.assertEqual(generator({'traverse': '/a/b'}), '/foo/a/b')
+        self.assertEqual(generator({'traverse': ('a', 'b')}), '/fooa/b')
+        self.assertEqual(generator({'traverse': ('', 'a', 'b')}), '/foo/a/b')
+
     def test_no_beginning_slash(self):
         matcher, generator = self._callFUT('foo/:baz/biz/:buz/bar')
         self.assertEqual(

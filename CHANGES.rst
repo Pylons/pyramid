@@ -58,6 +58,16 @@ Bug Fixes
   ``('', 'a', 'b', '')``).
   See https://github.com/Pylons/pyramid/issues/1278
 
+- Fix a duplicated slash in ``request.route_url(route_name, traverse=...)``
+  and ``request.route_path(...)`` when the named route's pattern has a
+  ``*stararg`` immediately preceded by a slash, such as
+  ``/foo/*traverse``. A string remainder starting with a slash generated
+  ``/foo//a/b`` instead of ``/foo/a/b``, contradicting the ``route_url``
+  docstring. Patterns such as ``/foo*traverse``, whose stararg is not
+  preceded by a slash, are unchanged. This is the same root cause as
+  #1278, fixed for ``resource_url`` in #3874.
+  See https://github.com/Pylons/pyramid/issues/1278
+
 - Remove the non-existent ``debug`` option from the
   ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
   ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper

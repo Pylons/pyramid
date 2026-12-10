@@ -1265,6 +1265,69 @@ class Test_resource_url_with_route(unittest.TestCase):
         self.assertEqual(seen['traverse'], ('a', 'b', ''))
 
 
+class Test_route_url_with_stararg(unittest.TestCase):
+    """``route_url(..., traverse=...)`` against real routes.
+
+    Same duplicate-slash root cause as #1278, but in ``Route.generate``
+    rather than ``resource_url``: a string ``*remainder`` starting with a
+    slash must not double the slash the pattern already ends with.
+    """
+
+    def setUp(self):
+        self.config = testing.setUp()
+
+    def tearDown(self):
+        testing.tearDown()
+
+    def _makeRequest(self):
+        from pyramid.request import Request
+
+        request = Request.blank('/')
+        request.registry = self.config.registry
+        return request
+
+    def test_stararg_prefixed_by_slash_string_remainder(self):
+        self.config.add_route('foo', '/foo/*traverse')
+        request = self._makeRequest()
+        self.assertEqual(
+            request.route_url('foo', traverse='/a/b'),
+            'http://localhost/foo/a/b',
+        )
+
+    def test_stararg_prefixed_by_slash_tuple_remainder(self):
+        self.config.add_route('foo', '/foo/*traverse')
+        request = self._makeRequest()
+        self.assertEqual(
+            request.route_url('foo', traverse=('a', 'b')),
+            'http://localhost/foo/a/b',
+        )
+
+    def test_stararg_not_prefixed_by_slash_string_remainder(self):
+        # here the leading slash of the remainder supplies the separator,
+        # so it must be kept
+        self.config.add_route('foo', '/foo*traverse')
+        request = self._makeRequest()
+        self.assertEqual(
+            request.route_url('foo', traverse='/a/b'),
+            'http://localhost/foo/a/b',
+        )
+
+    def test_route_path_stararg_prefixed_by_slash(self):
+        self.config.add_route('foo', '/foo/*traverse')
+        request = self._makeRequest()
+        self.assertEqual(
+            request.route_path('foo', traverse='/a/b'), '/foo/a/b'
+        )
+
+    def test_docstring_example(self):
+        self.config.add_route('foobar', '{foo}/{bar}/*traverse')
+        request = self._makeRequest()
+        self.assertEqual(
+            request.route_url('foobar', foo='1', bar='2', traverse='/a/b'),
+            'http://localhost/1/2/a/b',
+        )
+
+
 class Test_route_url(unittest.TestCase):
     def _callFUT(self, route_name, request, *elements, **kw):
         from pyramid.url import route_url

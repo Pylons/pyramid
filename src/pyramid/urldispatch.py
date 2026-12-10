@@ -174,8 +174,17 @@ def _compile_route(route):
             # targets.  What is appended to gen is a native string.
             gen.append(quote_path_segment(s, safe='/').replace('%', '%%'))
 
+    # Whether the pattern already ends with the slash that separates it
+    # from a ``*remainder`` stararg (e.g. ``/foo/*traverse`` as opposed to
+    # ``/foo*traverse``). A string remainder starting with a slash, or a
+    # tuple remainder starting with an empty segment, would otherwise
+    # produce a duplicated slash (e.g. ``/foo//a/b``). See #1278, whose
+    # fix for resource_url (#3874) left this generator unfixed.
+    remainder_follows_slash = False
+
     if remainder:
         rpat.append('(?P<%s>.*?)' % remainder)  # unicode
+        remainder_follows_slash = ''.join(gen).endswith('/')
         gen.append('%%(%s)s' % remainder)  # native
 
     pattern = ''.join(rpat) + '$'  # unicode
@@ -209,10 +218,19 @@ def _compile_route(route):
             if k == remainder:
                 # a stararg argument
                 if is_nonstr_iter(v):
-                    v = '/'.join([q(x) for x in v])  # native
+                    v = [q(x) for x in v]
+                    if remainder_follows_slash and v and v[0] == '':
+                        # drop the leading empty segment, the pattern
+                        # already ends with the separating slash
+                        v = v[1:]
+                    v = '/'.join(v)  # native
                 else:
                     if v.__class__ is not str:
                         v = str(v)
+                    if remainder_follows_slash and v.startswith('/'):
+                        # drop one leading slash, the pattern already ends
+                        # with the separating slash
+                        v = v[1:]
                     v = q(v)
             else:
                 if v.__class__ is not str:
