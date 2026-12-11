@@ -29,6 +29,8 @@ Prepare new major release
 - Create the release branch from "main", named ``X.Y-branch``.
 
 - For each ``pyramid-cookiecutter-*``, make a new branch off "main" with the same name to align with the new Pyramid release branch name.
+  On the new branch, set ``OVERRIDE_PYRAMID`` in .github/workflows/ci-tests.yml to Pyramid's release branch, for example ``git+https://github.com/Pylons/pyramid@X.Y-branch``.
+  Every cookiecutter branch except "latest" tests against the Pyramid git branch of the same name, and keeps doing so after the release, so its CI covers fixes before they are released.
 
 - On the release branch only, make the branch-specific changes.
   When you merge "main" into the release branch later, keep the release branch's version of these:
@@ -85,6 +87,13 @@ Make a major release (including pre-releases)
   $ git merge main
   $ git push origin X.Y-branch
 
+- Manually run the cookiecutter workflow on the matching cookiecutter branch and wait for it to pass.
+  It installs Pyramid from the release branch, so it tests the generated project against what is about to be released::
+
+  $ gh workflow run ci-tests.yml --repo Pylons/pyramid-cookiecutter-starter --ref X.Y-branch
+
+  Or run "Build and test" from the cookiecutter's Actions tab and select ``X.Y-branch``.
+
 - Tag the tip of the release branch (the merge commit), not the ``prep X.X`` commit on "main".
   The commit on "main" would also pass the publish checks, but it would publish main's README badges and cookiecutter references.
   The tag must match the version in pyproject.toml exactly, for example ``2.1``::
@@ -136,6 +145,10 @@ Make a bug fix release (X.Y.Z, after the final release)
 - Commit these changes as ``prep X.Y.Z`` and push to the release branch.
   Wait for CI to pass on that push.
 
+- Manually run the cookiecutter workflow on the matching cookiecutter branch and wait for it to pass, as for a major release::
+
+  $ gh workflow run ci-tests.yml --repo Pylons/pyramid-cookiecutter-starter --ref X.Y-branch
+
 - Tag the prep commit and push the tag, which runs the Publish workflow as described above::
 
   $ git tag -s X.Y.Z -m X.Y.Z
@@ -182,6 +195,7 @@ Cookiecutters
 -------------
 
 - For each cookiecutter, clone the newly released branch to "latest" branch.
+  On "latest" only, set ``OVERRIDE_PYRAMID`` in .github/workflows/ci-tests.yml to ``""`` so it tests against the latest Pyramid release on PyPI, which is what users of "latest" get.
 
 Marketing and communications
 ----------------------------
