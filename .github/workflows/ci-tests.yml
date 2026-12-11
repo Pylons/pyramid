@@ -22,6 +22,7 @@ concurrency:
 jobs:
     test:
         strategy:
+            fail-fast: false
             # See https://github.com/actions/runner-images
             matrix:
                 py:
@@ -32,16 +33,23 @@ jobs:
                     - "3.14"
                     - "pypy-3.10"
                 os:
-                    - "ubuntu-24.04" # x64
-                    - "windows-2022" # x64
-                    - "macos-15" # arm64
-                    - "macos-15-intel" # x64
+                    - "ubuntu-26.04" # x64
                 include:
-                    - os: "ubuntu-24.04"
+                    - os: "ubuntu-26.04"
                       pytest-args: "--cov"
                     - py: "pypy-3.10"
                       toxenv: "pypy310"
                       pytest-args: ""
+                    # Only test the oldest and newest CPython plus PyPy on Windows
+                    # and macOS to limit demand on the constrained runner pools.
+                    # The entries above only extend the ubuntu jobs, so PyPy
+                    # entries here set toxenv themselves.
+                    - { py: "3.10", os: "windows-2025" } # x64
+                    - { py: "3.14", os: "windows-2025" } # x64
+                    - { py: "pypy-3.10", os: "windows-2025", toxenv: "pypy310" } # x64
+                    - { py: "3.10", os: "macos-26" } # arm64
+                    - { py: "3.14", os: "macos-26" } # arm64
+                    - { py: "pypy-3.10", os: "macos-26", toxenv: "pypy310" } # arm64
 
         name: "Python: ${{ matrix.py }} on ${{ matrix.os }}"
         runs-on: ${{ matrix.os }}
@@ -63,7 +71,7 @@ jobs:
               run: uvx tox -e py -- ${{ matrix.pytest-args }}
 
     coverage:
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         name: Validate coverage
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,7 +83,7 @@ jobs:
                   python-version: "3.14"
             - run: uvx tox -e py314-cover,coverage
     docs:
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         name: Build the documentation
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -87,7 +95,7 @@ jobs:
                   python-version: "3.14"
             - run: uvx tox -e docs
     lint:
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         name: Lint the package
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
