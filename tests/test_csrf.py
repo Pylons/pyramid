@@ -403,6 +403,28 @@ class Test_check_csrf_origin(unittest.TestCase):
         self.assertRaises(BadCSRFOrigin, self._callFUT, request)
         self.assertFalse(self._callFUT(request, raises=False))
 
+    def test_fails_with_invalid_origin_url(self):
+        from pyramid.exceptions import BadCSRFOrigin
+
+        for origin in (
+            'https://[::1',
+            'https://[not-an-ip]',
+        ):
+            for header in ('Origin', 'Referer'):
+                request = testing.DummyRequest()
+                request.scheme = "https"
+                request.host = "example.com"
+                request.host_port = "443"
+                request.referrer = None
+                request.headers = {}
+                if header == 'Origin':
+                    request.headers['Origin'] = origin
+                else:
+                    request.referrer = origin
+                request.registry.settings = {}
+                self.assertRaises(BadCSRFOrigin, self._callFUT, request)
+                self.assertFalse(self._callFUT(request, raises=False))
+
     def test_fails_with_no_origin(self):
         from pyramid.exceptions import BadCSRFOrigin
 

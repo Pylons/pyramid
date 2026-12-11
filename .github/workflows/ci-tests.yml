@@ -20,6 +20,7 @@ concurrency:
 jobs:
     test:
         strategy:
+            fail-fast: false
             # See https://github.com/actions/runner-images
             matrix:
                 py:
@@ -30,10 +31,16 @@ jobs:
                     - "3.15"
                     - "pypy-3.12"
                 os:
-                    - "ubuntu-24.04" # x64
-                    - "windows-2025" # x64
-                    - "macos-15" # arm64
-                    - "macos-15-intel" # x64
+                    - "ubuntu-26.04" # x64
+                # Only test the oldest and newest CPython plus PyPy on Windows
+                # and macOS to limit demand on the constrained runner pools.
+                include:
+                    - { py: "3.11", os: "windows-2025" } # x64
+                    - { py: "3.15", os: "windows-2025" } # x64
+                    - { py: "pypy-3.12", os: "windows-2025" } # x64
+                    - { py: "3.11", os: "macos-26" } # arm64
+                    - { py: "3.15", os: "macos-26" } # arm64
+                    - { py: "pypy-3.12", os: "macos-26" } # arm64
 
         name: "Python: ${{ matrix.py }} on ${{ matrix.os }}"
         runs-on: ${{ matrix.os }}
@@ -42,7 +49,7 @@ jobs:
               with:
                   persist-credentials: false
             - name: Setup uv
-              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+              uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
               with:
                   version: latest-known
                   require-checksums: true
@@ -51,14 +58,14 @@ jobs:
               run: uvx --with tox-uv tox -e py
 
     test-pkg-resources:
-        runs-on: ubuntu-24.04
-        name: "Python: 3.14 on ubuntu-24.04 with pkg_resources"
+        runs-on: ubuntu-26.04
+        name: "Python: 3.14 on ubuntu-26.04 with pkg_resources"
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - name: Setup uv
-              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+              uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
               with:
                   version: latest-known
                   require-checksums: true
@@ -66,42 +73,42 @@ jobs:
             - run: uvx --with tox-uv tox -e py314-pkgresources
 
     coverage:
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         name: Validate coverage
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - name: Setup uv
-              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+              uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
               with:
                   version: latest-known
                   require-checksums: true
                   python-version: "3.14"
             - run: uvx --with tox-uv tox -e py314-cover,coverage
     docs:
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         name: Build the documentation
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - name: Setup uv
-              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+              uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
               with:
                   version: latest-known
                   require-checksums: true
                   python-version: "3.14"
             - run: uvx --with tox-uv tox -e docs
     lint:
-        runs-on: ubuntu-24.04
+        runs-on: ubuntu-26.04
         name: Lint the package
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - name: Setup uv
-              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+              uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
               with:
                   version: latest-known
                   require-checksums: true

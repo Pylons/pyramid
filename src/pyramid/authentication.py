@@ -770,7 +770,11 @@ def parse_ticket(secret, ticket, ip, hashalg='md5'):
 
     # Avoid timing attacks (see
     # http://seb.dbzteam.org/crypto/python-oauth-timing-hmac.pdf)
-    if strings_differ(expected, digest):
+    # The digest comes from the request; encode it so that non-ASCII
+    # characters fail the comparison instead of raising a TypeError.
+    if strings_differ(
+        bytes_(expected), bytes_(digest, errors='backslashreplace')
+    ):
         raise BadTicket(
             'Digest signature is not correct', expected=(expected, digest)
         )

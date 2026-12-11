@@ -45,11 +45,15 @@ class Test_static_view_use_subpath_False(unittest.TestCase):
 
     def test_ctor_defaultargs(self):
         inst = self._makeOne('package:resource_name')
-        self.assertEqual(inst.root_dir, 'package:resource_name')
+        self.assertEqual(inst.root_dir, 'package:resource_name/')
         self.assertEqual(inst.cache_max_age, 3600)
         self.assertEqual(inst.index, 'index.html')
         self.assertEqual(inst.reload, False)
         self.assertEqual(inst.content_encodings, {})
+
+    def test_ctor_rootdir_root_package(self):
+        inst = self._makeOne('package:')
+        self.assertEqual(inst.root_dir, 'package:')
 
     def test_call_adds_slash_path_info_empty(self):
         inst = self._makeOne('tests:fixtures/static')
@@ -89,6 +93,70 @@ class Test_static_view_use_subpath_False(unittest.TestCase):
         from pyramid.httpexceptions import HTTPNotFound
 
         self.assertRaises(HTTPNotFound, inst, context, request)
+
+    def test_oob_root_dir(self):
+        # Regression test for bug where static view on package root treats all
+        # paths as absolute.
+        # https://github.com/Pylons/pyramid/issues/3875
+        inst = self._makeOne('tests:')
+        request = self._makeRequest(
+            {'PATH_INFO': '/fixtures/static/index.html'}
+        )
+        context = DummyContext()
+        response = inst(context, request)
+        self.assertEqual(response.status, '200 OK')
+        self.assertTrue(b'<html>static</html>' in response.body)
+
+    def test_root_package_index_is_package_relative(self):
+        # A directory request at the root of a root-package static view must
+        # resolve the index file inside the package, not ``pkg:/index.html``
+        # (which the asset resolver treats as the absolute path /index.html).
+        inst = self._makeOne('tests:')
+        request = self._makeRequest({'PATH_INFO': '/'})
+        self.assertEqual(inst.get_resource_name(request), 'tests:index.html')
+
+    def test_index_resource_name_has_no_double_slash(self):
+        inst = self._makeOne('tests:fixtures/static')
+        request = self._makeRequest({'PATH_INFO': '/'})
+        self.assertEqual(
+            inst.get_resource_name(request),
+            'tests:fixtures/static/index.html',
+        )
+
+    def test_empty_root_dir_is_package_relative(self):
+        # An empty root_dir means the root of the caller's package; it must
+        # not be normalized to '/' (the filesystem root).
+        inst = self._makeOne('', package_name='tests')
+        request = self._makeRequest(
+            {'PATH_INFO': '/fixtures/static/index.html'}
+        )
+        context = DummyContext()
+        response = inst(context, request)
+        self.assertEqual(response.status, '200 OK')
+        self.assertTrue(b'<html>static</html>' in response.body)
+
+    def test_ctor_rootdir_relative_is_anchored_to_package(self):
+        inst = self._makeOne('', package_name='tests')
+        self.assertEqual(inst.root_dir, 'tests:')
+        inst = self._makeOne('fixtures/static', package_name='tests')
+        self.assertEqual(inst.root_dir, 'tests:fixtures/static/')
+
+    def test_oob_colon_cannot_switch_package_relative_root(self):
+        from pyramid.httpexceptions import HTTPNotFound
+
+        inst = self._makeOne('fixtures', package_name='tests')
+        request = self._makeRequest({'PATH_INFO': '/os:path.py'})
+        self.assertRaises(HTTPNotFound, inst, DummyContext(), request)
+
+    def test_oob_drive_segment(self):
+        # Windows-specific: a leading drive segment would make the path
+        # joined to a root package absolute (C:\Windows\win.ini), escaping
+        # the package.
+        from pyramid.httpexceptions import HTTPNotFound
+
+        inst = self._makeOne('tests:')
+        request = self._makeRequest({'PATH_INFO': '/C:/Windows/win.ini'})
+        self.assertRaises(HTTPNotFound, inst, DummyContext(), request)
 
     def test_oob_dotdotslash_encoded(self):
         inst = self._makeOne('tests:fixtures/static')
@@ -241,6 +309,13 @@ class Test_static_view_use_subpath_False(unittest.TestCase):
         self.assertEqual(response.content_encoding, None)
         response.app_iter.close()
 
+    def test_resource_trailing_slash(self):
+        inst = self._makeOne('tests:fixtures/static/')
+        request = self._makeRequest({'PATH_INFO': '/index.html'})
+        context = DummyContext()
+        response = inst(context, request)
+        self.assertTrue(b'<html>static</html>' in response.body)
+
 
 class Test_static_view_use_subpath_True(unittest.TestCase):
     def setUp(self):
@@ -278,7 +353,7 @@ class Test_static_view_use_subpath_True(unittest.TestCase):
 
     def test_ctor_defaultargs(self):
         inst = self._makeOne('package:resource_name')
-        self.assertEqual(inst.root_dir, 'package:resource_name')
+        self.assertEqual(inst.root_dir, 'package:resource_name/')
         self.assertEqual(inst.cache_max_age, 3600)
         self.assertEqual(inst.index, 'index.html')
         self.assertEqual(inst.reload, False)

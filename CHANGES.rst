@@ -45,8 +45,47 @@ Features
   Thanks to Russell Ballestrini for the original patch.
   See https://github.com/Pylons/pyramid/pull/3850
 
+- Route patterns are now normalized by ``config.add_route`` to begin with
+  exactly one leading slash, so the pattern reported by ``IRoute.pattern``,
+  introspection, and ``proutes`` is always absolute from the application root.
+  See Backward Incompatibilities for details.
+  See https://github.com/Pylons/pyramid/pull/3851
+
+- The ``route_prefix`` argument of the ``Configurator`` constructor,
+  ``config.include``, and ``config.route_prefix_context`` is now normalized
+  consistently to begin with exactly one leading slash, keeping a trailing
+  slash if supplied. This makes ``inherit_slash=True`` work with a
+  ``route_prefix`` as documented. See Backward Incompatibilities for details.
+  See https://github.com/Pylons/pyramid/pull/3853
+
+- URLs generated for a route whose pattern has a ``*stararg`` immediately
+  preceded by a slash, such as ``/foo/*traverse``, no longer contain a
+  duplicated slash when the remainder starts with a slash.
+  ``request.route_url('foo', traverse='/a/b')`` now generates ``/foo/a/b``
+  instead of ``/foo//a/b``, and ``request.resource_url(resource,
+  route_name='foo')`` generates ``/foo/a/b/`` instead of ``/foo//a/b/``. A
+  route pattern of ``/*traverse`` no longer generates a scheme-relative
+  ``//a/b``. One leading slash is now dropped from the remainder of such
+  routes, whether it is passed as a string or as a tuple starting with an
+  empty segment. Patterns such as ``/foo*traverse``, whose stararg is not
+  preceded by a slash, are unchanged.
+  See https://github.com/Pylons/pyramid/issues/1278
+
 Bug Fixes
 ---------
+
+- ``pyramid.csrf.check_csrf_origin`` now fails the check (raising
+  ``BadCSRFOrigin``, or returning ``False`` with ``raises=False``) when the
+  ``Origin`` or ``Referer`` header is not a parseable URL, such as
+  ``https://[::1``. Previously ``urllib.parse.urlparse`` raised ``ValueError``
+  and the request failed with a 500 error instead of a 400.
+
+- ``pyramid.authentication.parse_ticket`` now raises ``BadTicket`` instead of
+  ``TypeError`` when the digest of an ``auth_tkt`` cookie contains non-ASCII
+  characters. Such a cookie made ``AuthTktCookieHelper.identify`` fail with an
+  unhandled exception (and the request with a 500 error) instead of treating
+  the request as unauthenticated.
+  See https://github.com/Pylons/pyramid/pull/3884
 
 - Remove the non-existent ``debug`` option from the
   ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only

@@ -244,6 +244,12 @@ class Request(
         registered via :meth:`pyramid.config.Configurator.override_asset` will
         change how this method resolves assets, which is described in detail in
         :ref:`assets_chapter`.
+
+        .. warning::
+
+            Never pass untrusted input as ``spec``.  It can resolve to any
+            file on the file system, exposing source code and secrets.
+
         """
         package = caller_package()
         return AssetResolver(package, self.registry).resolve(spec)
