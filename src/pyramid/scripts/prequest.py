@@ -131,9 +131,13 @@ class PRequestCommand:
         if not self.quiet:
             print(msg)
 
+    def out_err(self, msg):  # pragma: no cover
+        if not self.quiet:
+            print(msg, file=sys.stderr)
+
     def run(self):
         if not self.args.config_uri or not self.args.path_info:
-            self.out('You must provide at least two arguments')
+            self.out_err('You must provide at least two arguments')
             return 2
         config_uri = self.args.config_uri
         config_vars = parse_vars(self.args.config_vars)
@@ -163,7 +167,7 @@ class PRequestCommand:
         if self.args.headers:
             for item in self.args.headers:
                 if ':' not in item:
-                    self.out(
+                    self.out_err(
                         "Bad --header=%s option, value must be in the form "
                         "'name:value'" % item
                     )

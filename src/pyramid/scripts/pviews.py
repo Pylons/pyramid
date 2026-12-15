@@ -68,6 +68,10 @@ class PViewsCommand:
         if not self.quiet:
             print(msg)
 
+    def out_err(self, msg):  # pragma: no cover
+        if not self.quiet:
+            print(msg, file=sys.stderr)
+
     def _find_multi_routes(self, mapper, request):
         infos = []
         path = request.path_info
@@ -245,7 +249,7 @@ class PViewsCommand:
 
     def run(self):
         if not self.args.config_uri or not self.args.url:
-            self.out('Command requires a config file arg and a url arg')
+            self.out_err('Command requires a config file arg and a url arg')
             return 2
         config_uri = self.args.config_uri
         config_vars = parse_vars(self.args.config_vars)

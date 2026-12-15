@@ -299,6 +299,10 @@ class PRoutesCommand:
         if not self.quiet:
             print(msg)
 
+    def out_err(self, msg):  # pragma: no cover
+        if not self.quiet:
+            print(msg, file=sys.stderr)
+
     def _get_mapper(self, registry):
         from pyramid.config import Configurator
 
@@ -307,7 +311,7 @@ class PRoutesCommand:
 
     def run(self, quiet=False):
         if not self.args.config_uri:
-            self.out('requires a config file argument')
+            self.out_err('requires a config file argument')
             return 2
 
         config_uri = self.args.config_uri
