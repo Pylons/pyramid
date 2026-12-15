@@ -123,11 +123,15 @@ class PShellCommand:
         if not self.quiet:
             print(msg)
 
+    def out_err(self, msg):  # pragma: no cover
+        if not self.quiet:
+            print(msg, file=sys.stderr)
+
     def run(self, shell=None):
         if self.args.list:
             return self.show_shells()
         if not self.args.config_uri:
-            self.out('Requires a config file argument')
+            self.out_err('Requires a config file argument')
             return 2
 
         config_uri = self.args.config_uri
@@ -147,7 +151,7 @@ class PShellCommand:
                 try:
                     shell = self.make_shell()
                 except ValueError as e:
-                    self.out(str(e))
+                    self.out_err(str(e))
                     return 1
 
             with self.setup_env():

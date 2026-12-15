@@ -67,6 +67,10 @@ class PTweensCommand:
         if not self.quiet:
             print(msg)
 
+    def out_err(self, msg):  # pragma: no cover
+        if not self.quiet:
+            print(msg, file=sys.stderr)
+
     def show_chain(self, chain):
         fmt = '%-10s  %-65s'
         self.out(fmt % ('Position', 'Name'))
@@ -78,7 +82,7 @@ class PTweensCommand:
 
     def run(self):
         if not self.args.config_uri:
-            self.out('Requires a config file argument')
+            self.out_err('Requires a config file argument')
             return 2
         config_uri = self.args.config_uri
         config_vars = parse_vars(self.args.config_vars)

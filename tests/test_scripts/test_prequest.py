@@ -23,16 +23,21 @@ class TestPRequestCommand(unittest.TestCase):
         self._out = []
         cmd._get_config_loader = self.loader
         cmd.out = self.out
+        self._out_err = []
+        cmd.out_err = self.out_err
         return cmd
 
     def out(self, msg):
         self._out.append(msg)
 
+    def out_err(self, msg):
+        self._out_err.append(msg)
+
     def test_command_not_enough_args(self):
         command = self._makeOne([])
         command.run()
         self.assertEqual(
-            self._out, ['You must provide at least two arguments']
+            self._out_err, ['You must provide at least two arguments']
         )
 
     def test_command_two_args(self):
@@ -62,7 +67,7 @@ class TestPRequestCommand(unittest.TestCase):
         command = self._makeOne(['', '--header=name', 'development.ini', '/'])
         command.run()
         self.assertEqual(
-            self._out[0],
+            self._out_err[0],
             (
                 "Bad --header=name option, value must be in the form "
                 "'name:value'"
