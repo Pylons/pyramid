@@ -305,6 +305,31 @@ for more information.
 .. versionadded:: 1.4
    Serializing custom objects.
 
+Using the Serializer's Own ``default``
+**************************************
+
+The JSON renderer passes its own ``default`` callback to the serializer so
+that ``__json__`` methods and registered adapters are honored.  When the
+serializer already has a ``default`` of its own -- for example a
+:class:`json.JSONEncoder` subclass supplied via ``cls`` -- that callback is
+overridden.  Construct the renderer with ``pyramid_default=False`` to invoke
+the serializer without Pyramid's callback:
+
+.. code-block:: python
+
+    from pyramid.renderers import JSON
+
+    config.add_renderer(
+        'json', JSON(serializer=json.dumps, cls=MyEncoder,
+                     pyramid_default=False)
+    )
+
+Note that this disables ``__json__`` support and any adapters registered via
+``add_adapter`` for that renderer.
+
+.. versionadded:: 2.2
+   The ``pyramid_default`` argument.
+
 .. index::
    pair: renderer; JSONP
 

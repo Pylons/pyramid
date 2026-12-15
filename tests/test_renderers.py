@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
+import json
 import unittest
+from unittest import mock
 
 from pyramid import testing
 from pyramid.testing import cleanUp
@@ -102,6 +104,61 @@ class TestJSON(unittest.TestCase):
         objects = [MyObject(1), MyObject(2)]
         renderer = self._makeOne()(None)
         self.assertRaises(TypeError, renderer, objects, {})
+
+    def test_with_custom_serializer_pyramid_default_disabled(self):
+        class Serializer:
+            def __call__(self, obj, **kw):
+                self.obj = obj
+                self.kw = kw
+                return 'foo'
+
+        serializer = Serializer()
+        renderer = self._makeOne(
+            serializer=serializer, pyramid_default=False, baz=5
+        )
+        obj = {'a': 'b'}
+        result = renderer(None)(obj, {})
+        self.assertEqual(result, 'foo')
+        self.assertEqual(serializer.obj, obj)
+        self.assertEqual(serializer.kw, {'baz': 5})
+
+    def test_pyramid_default_disabled_uses_serializer_default(self):
+        class MyObject:
+            pass
+
+        def my_default(obj):
+            return 'custom'
+
+        renderer = self._makeOne(
+            serializer=json.dumps, pyramid_default=False, default=my_default
+        )(None)
+        result = renderer({'a': MyObject()}, {})
+        self.assertEqual(result, '{"a": "custom"}')
+
+    def test_pyramid_default_disabled_skips_adapter(self):
+        request = testing.DummyRequest()
+        adapter = mock.Mock()
+        now = datetime.now(timezone.utc)
+        renderer = self._makeOne(
+            adapters=((datetime, adapter),), pyramid_default=False
+        )(None)
+        self.assertRaisesRegex(
+            TypeError,
+            'is not JSON serializable',
+            renderer,
+            {'a': now},
+            {'request': request},
+        )
+        adapter.assert_not_called()
+
+    def test_pyramid_default_disabled_skips___json__(self):
+        obj = mock.Mock()
+        obj.__json__ = mock.Mock()
+        renderer = self._makeOne(pyramid_default=False)(None)
+        self.assertRaisesRegex(
+            TypeError, 'is not JSON serializable', renderer, obj, {}
+        )
+        obj.__json__.assert_not_called()
 
 
 class Test_string_renderer_factory(unittest.TestCase):
@@ -717,10 +774,10 @@ class Test_get_renderer(unittest.TestCase):
 
 
 class TestJSONP(unittest.TestCase):
-    def _makeOne(self, param_name='callback'):
+    def _makeOne(self, param_name='callback', **kw):
         from pyramid.renderers import JSONP
 
-        return JSONP(param_name)
+        return JSONP(param_name, **kw)
 
     def test_render_to_jsonp(self):
         renderer_factory = self._makeOne()
@@ -768,6 +825,41 @@ class TestJSONP(unittest.TestCase):
         self.assertRaises(
             HTTPBadRequest, renderer, {'a': '1'}, {'request': request}
         )
+
+    def test_render_pyramid_default_disabled(self):
+        class Serializer:
+            def __call__(self, obj, **kw):
+                self.kw = kw
+                return '"serialized"'
+
+        serializer = Serializer()
+        renderer_factory = self._makeOne(
+            serializer=serializer, pyramid_default=False
+        )
+        renderer = renderer_factory(None)
+        request = testing.DummyRequest()
+        request.GET['callback'] = 'callback'
+        result = renderer({'a': '1'}, {'request': request})
+        self.assertEqual(result, '/**/callback("serialized");')
+        self.assertEqual(serializer.kw, {})
+        self.assertEqual(
+            request.response.content_type, 'application/javascript'
+        )
+
+    def test_render_pyramid_default_disabled_skips___json__(self):
+        obj = mock.Mock()
+        obj.__json__ = mock.Mock()
+        renderer_factory = self._makeOne(pyramid_default=False)
+        renderer = renderer_factory(None)
+        request = testing.DummyRequest()
+        self.assertRaisesRegex(
+            TypeError,
+            'is not JSON serializable',
+            renderer,
+            obj,
+            {'request': request},
+        )
+        obj.__json__.assert_not_called()
 
 
 class Dummy:

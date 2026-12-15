@@ -4,6 +4,16 @@ unreleased
 Features
 --------
 
+- Add a ``pyramid_default`` argument to ``pyramid.renderers.JSON`` (and thus
+  ``JSONP``, ``json_renderer_factory`` and ``jsonp_renderer_factory``).  It
+  defaults to ``True``, preserving the existing behavior.  When set to
+  ``False`` the renderer invokes the configured serializer without passing
+  Pyramid's ``default`` callback, allowing an existing serializer -- such as a
+  ``json.JSONEncoder`` subclass -- to keep its own ``default`` method.  Note
+  that ``__json__`` support and adapters registered via ``add_adapter`` are
+  disabled for that renderer.
+  See https://github.com/Pylons/pyramid/issues/3825
+
 - Remove ``setuptools`` as a dependency.
   See https://github.com/Pylons/pyramid/pull/3847
 

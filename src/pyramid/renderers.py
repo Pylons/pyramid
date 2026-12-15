@@ -258,12 +258,26 @@ class JSON:
     .. versionadded:: 1.4
        Prior to this version, there was no public API for supplying options
        to the underlying serializer without defining a custom renderer.
+
+    .. versionchanged:: 2.2
+       Added the ``pyramid_default`` argument.
+
+    By default the renderer passes its own ``default`` callback to the
+    serializer so that ``__json__`` methods and registered adapters are
+    honored.  Pass ``pyramid_default=False`` to invoke the serializer
+    without that callback, for example when the serializer is an existing
+    :class:`json.JSONEncoder` subclass whose own ``default`` method must not
+    be overridden.  Note that this also disables ``__json__`` support and
+    any adapters registered via :meth:`add_adapter`.
     """
 
-    def __init__(self, serializer=json.dumps, adapters=(), **kw):
+    def __init__(
+        self, serializer=json.dumps, adapters=(), pyramid_default=True, **kw
+    ):
         """Any keyword arguments will be passed to the ``serializer``
         function."""
         self.serializer = serializer
+        self.pyramid_default = pyramid_default
         self.kw = kw
         self.components = Components()
         for type, adapter in adapters:
@@ -307,8 +321,10 @@ class JSON:
                 ct = response.content_type
                 if ct == response.default_content_type:
                     response.content_type = 'application/json'
-            default = self._make_default(request)
-            return self.serializer(value, default=default, **self.kw)
+            if self.pyramid_default:
+                default = self._make_default(request)
+                return self.serializer(value, default=default, **self.kw)
+            return self.serializer(value, **self.kw)
 
         return _render
 
@@ -408,8 +424,11 @@ class JSONP(JSON):
 
         def _render(value, system):
             request = system.get('request')
-            default = self._make_default(request)
-            val = self.serializer(value, default=default, **self.kw)
+            if self.pyramid_default:
+                default = self._make_default(request)
+                val = self.serializer(value, default=default, **self.kw)
+            else:
+                val = self.serializer(value, **self.kw)
             ct = 'application/json'
             body = val
             if request is not None:
