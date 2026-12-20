@@ -532,6 +532,24 @@ class TestURLMethodsMixin(unittest.TestCase):
         result = request.route_url('flub', _query={})
         self.assertEqual(result, 'http://example.com:5432/1/2/3')
 
+    def test_route_url_with_query_empty_sequence_value(self):
+        from pyramid.interfaces import IRoutesMapper
+
+        request = self._makeOne()
+        mapper = DummyRoutesMapper(route=DummyRoute('/1/2/3'))
+        request.registry.registerUtility(mapper, IRoutesMapper)
+        result = request.route_url('flub', _query={'a': [], 'b': '1'})
+        self.assertEqual(result, 'http://example.com:5432/1/2/3?b=1')
+
+    def test_route_url_with_query_only_empty_sequence_values(self):
+        from pyramid.interfaces import IRoutesMapper
+
+        request = self._makeOne()
+        mapper = DummyRoutesMapper(route=DummyRoute('/1/2/3'))
+        request.registry.registerUtility(mapper, IRoutesMapper)
+        result = request.route_url('flub', _query={'a': []})
+        self.assertEqual(result, 'http://example.com:5432/1/2/3')
+
     def test_route_url_with_app_url(self):
         from pyramid.interfaces import IRoutesMapper
 

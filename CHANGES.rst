@@ -74,6 +74,15 @@ Features
 Bug Fixes
 ---------
 
+- ``pyramid.encode.urlencode`` no longer emits a leading ``&`` when the first
+  value in the query is an empty sequence, and URL generation no longer
+  appends a bare ``?`` when every value is an empty sequence.
+  ``request.route_url('foo', _query={'tags': [], 'page': 2})`` now generates
+  ``/foo?page=2`` instead of ``/foo?&page=2``, and
+  ``request.route_url('foo', _query={'tags': []})`` generates ``/foo``
+  instead of ``/foo?``. The same applies to ``resource_url``, ``static_url``
+  and ``current_route_url``.
+
 - ``pyramid.csrf.check_csrf_origin`` now fails the check (raising
   ``BadCSRFOrigin``, or returning ``False`` with ``raises=False``) when the
   ``Origin`` or ``Referer`` header is not a parseable URL, such as

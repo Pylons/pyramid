@@ -74,10 +74,10 @@ def urlencode(query, doseq=True, quote_via=quote_plus):
                 prefix = '&'
         elif v is None:
             result += f'{prefix}{k}='
+            prefix = '&'
         else:
             v = quote_via(v)
             result += f'{prefix}{k}={v}'
-
-        prefix = '&'
+            prefix = '&'
 
     return result

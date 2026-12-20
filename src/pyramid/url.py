@@ -48,7 +48,9 @@ def parse_url_overrides(request, kw):
         if isinstance(query, str):
             qs = '?' + url_quote(query, QUERY_SAFE)
         else:
-            qs = '?' + urlencode(query, doseq=True)
+            qs = urlencode(query, doseq=True)
+            if qs:
+                qs = '?' + qs
 
     frag = ''
     if anchor:
