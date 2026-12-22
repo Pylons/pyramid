@@ -3,6 +3,7 @@ import binascii
 from codecs import utf_8_decode, utf_8_encode
 from collections import namedtuple
 import hashlib
+import ipaddress
 import re
 import time as time_mod
 from urllib.parse import quote, unquote
@@ -1026,7 +1027,16 @@ class AuthTktCookieHelper:
             domain = self.domain
         else:
             cur_domain = request.domain
-            if self.parent_domain and cur_domain.count('.') > 1:
+            try:
+                ipaddress.ip_address(cur_domain.strip('[]'))
+                is_ip_address = True
+            except ValueError:
+                is_ip_address = False
+            if (
+                self.parent_domain
+                and cur_domain.count('.') > 1
+                and not is_ip_address
+            ):
                 domain = cur_domain.split('.', 1)[1]
             elif self.wild_domain:
                 domain = cur_domain

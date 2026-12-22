@@ -87,6 +87,12 @@ Bug Fixes
   the request as unauthenticated.
   See https://github.com/Pylons/pyramid/pull/3884
 
+- ``pyramid.authentication.AuthTktCookieHelper`` and
+  ``pyramid.authentication.AuthTktAuthenticationPolicy`` now ignore
+  ``parent_domain`` when the host is an IP address. Previously a request to
+  ``127.0.0.1`` got a cookie for the invalid domain ``0.0.1``.
+  See https://github.com/Pylons/pyramid/issues/1608
+
 - Remove the non-existent ``debug`` option from the
   ``pyramid.authentication.AuthTktCookieHelper`` docstring. Only
   ``AuthTktAuthenticationPolicy`` accepts it, and passing it to the helper
