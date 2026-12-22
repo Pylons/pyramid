@@ -1137,6 +1137,24 @@ class TestAuthTktCookieHelper(unittest.TestCase):
         )
         self.assertTrue(value.startswith('auth_tkt='))
 
+    def test_remember_parent_domain_ip_address(self):
+        for wild_domain in (True, False):
+            helper = self._makeOne(
+                'secret', parent_domain=True, wild_domain=wild_domain
+            )
+            for domain in ('127.0.0.1', '192.168.1.20', '[::ffff:127.0.0.1]'):
+                with self.subTest(wild_domain=wild_domain, domain=domain):
+                    request = self._makeRequest()
+                    request.domain = domain
+                    result = helper.remember(request, 'other')
+                    self.assertEqual(len(result), 1)
+                    name, value = result[0]
+                    self.assertEqual(name, 'Set-Cookie')
+                    if wild_domain:
+                        self.assertIn('; Domain=%s;' % domain, value)
+                    else:
+                        self.assertNotIn('Domain=', value)
+
     def test_remember_parent_domain_supersedes_wild_domain(self):
         helper = self._makeOne('secret', parent_domain=True, wild_domain=True)
         request = self._makeRequest()
