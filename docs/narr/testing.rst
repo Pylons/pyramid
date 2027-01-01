@@ -406,6 +406,16 @@ function ``my_view`` that returns an HTML body when the root URL is invoked:
 Test configuration and fixtures are defined in ``conftest.py``.
 In the following example, we define a test fixture.
 
+The ``ini_file`` fixture locates the ``.ini`` file for the application under
+test, defaulting to ``testing.ini`` and overridable with the ``--ini`` pytest
+option defined in the same file, as in ``pytest --ini development.ini``.
+The ``app_settings`` fixture then reads the ``[app:main]`` settings from that
+file with :func:`pyramid.paster.get_appsettings`, and the ``app`` fixture
+passes them to the application's ``main`` function as keyword arguments.
+To use different settings in tests than in the ``.ini`` file, change the
+dictionary returned by ``app_settings`` before it is passed to ``main``, for
+example by updating it with test-specific values in the ``app`` fixture.
+
     .. literalinclude:: myproject/tests/conftest.py
         :pyobject: testapp
         :linenos:
@@ -427,4 +437,5 @@ In the test named ``test_notfound``, the ``TestApp``'s ``GET`` method is used to
 An assertion is made that the returned status code in the response is ``404``.
 
 See the :term:`WebTest` documentation for further information about the methods
-available to a :class:`webtest.app.TestApp` instance.
+available to a :class:`webtest.app.TestApp` instance, such as ``get``,
+``post``, and ``delete``, and about inspecting the responses they return.
