@@ -950,6 +950,11 @@ class Test_is_same_domain(unittest.TestCase):
         self.assertTrue(self._callFUT("example.com", ".example.com"))
         self.assertTrue(self._callFUT("good.example.com", ".example.com"))
 
+    def test_case_insensitive(self):
+        self.assertTrue(self._callFUT("EXAMPLE.COM", "example.com"))
+        self.assertTrue(self._callFUT("Foo.Example.COM", ".example.com"))
+        self.assertTrue(self._callFUT("example.com", "EXAMPLE.COM"))
+
     def test_with_port(self):
         self.assertTrue(self._callFUT("example.com:8080", "example.com:8080"))
         self.assertFalse(self._callFUT("example.com:8080", "example.com"))

@@ -74,6 +74,11 @@ Features
 Bug Fixes
 ---------
 
+- ``pyramid.util.is_same_domain`` now compares hostnames
+  case-insensitively, so ``check_csrf_origin`` no longer rejects an
+  ``Origin`` or ``Referer`` whose host differs from a trusted origin
+  only in letter case.
+
 - ``pyramid.csrf.check_csrf_origin`` now fails the check (raising
   ``BadCSRFOrigin``, or returning ``False`` with ``raises=False``) when the
   ``Origin`` or ``Referer`` header is not a parseable URL, such as
